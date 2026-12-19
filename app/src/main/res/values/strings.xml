@@ -445,7 +445,6 @@
     <string name="content_description_more_options">More options</string>
 
     <!-- Tools -->
-    <string name="title_tools">Tools</string>
     <string name="title_network">Network</string>
     <string name="network_quality">Network Quality</string>
     <string name="network_quality_url">URL</string>
@@ -556,29 +555,6 @@
     <string name="tailscale_terminal_dark_custom_config">Dark Custom Configuration</string>
     <string name="tailscale_terminal_font_follow_theme">Follow Theme</string>
     <string name="tailscale_terminal_import_config">Import from File</string>
-
-    <!-- Taildrop -->
-    <string name="taildrop" translatable="false">Taildrop</string>
-    <plurals name="taildrop_file_count">
-        <item quantity="one">%1$d file</item>
-        <item quantity="other">%1$d files</item>
-    </plurals>
-    <string name="taildrop_send">Send</string>
-    <string name="taildrop_receive">Receive</string>
-    <string name="taildrop_files">Files</string>
-    <string name="taildrop_to">to %1$s</string>
-    <string name="taildrop_from">from %1$s</string>
-    <string name="taildrop_save">Save</string>
-    <string name="taildrop_share">Share</string>
-    <string name="taildrop_delete">Delete</string>
-    <string name="taildrop_drop_zone">Drop files here to send, or tap to select</string>
-    <string name="taildrop_done">Done</string>
-    <string name="taildrop_no_targets">No devices can receive files</string>
-    <string name="taildrop_no_files_selected">No files selected</string>
-    <string name="taildrop_connecting">Connecting…</string>
-    <string name="taildrop_dismiss">Dismiss</string>
-    <string name="taildrop_open_app">Open VANTIS</string>
-    <string name="taildrop_notification_title">Sending files</string>
 
     <!-- STUN Test -->
     <string name="stun_test">STUN Test</string>
