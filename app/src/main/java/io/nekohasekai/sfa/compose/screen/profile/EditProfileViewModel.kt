@@ -141,7 +141,7 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
 
     private fun checkHasChanges(state: EditProfileUiState): Boolean = state.name != state.originalName ||
         state.icon != state.originalIcon ||
-        state.remoteUrl != state.originalRemoteUrl ||
+        state.remoteUrl != state.originalRemoteUrl
 
     fun saveChanges() {
         val state = _uiState.value
