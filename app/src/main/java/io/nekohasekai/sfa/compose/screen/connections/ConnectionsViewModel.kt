@@ -1,6 +1,7 @@
 package io.nekohasekai.sfa.compose.screen.connections
 
 import androidx.lifecycle.viewModelScope
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.ConnectionEvents
 import io.nekohasekai.libbox.Connections
 import io.nekohasekai.libbox.newConnections
@@ -12,8 +13,6 @@ import io.nekohasekai.sfa.compose.model.ConnectionStateFilter
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
 import io.nekohasekai.sfa.utils.CommandClient
-import io.nekohasekai.sfa.utils.CommandTarget
-import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,15 +69,9 @@ class ConnectionsViewModel :
                 AppLifecycleObserver.isScreenOn,
                 _visibleCount,
                 _serviceStatus,
-                combine(
-                    RemoteControlManager.remoteServer,
-                    RemoteControlManager.isConnected,
-                ) { remoteServer, remoteConnected -> remoteServer?.id to remoteConnected },
-            ) { foreground, screenOn, visibleCount, status, (remoteServerId, remoteConnected) ->
-                val serviceReady = if (remoteServerId != null) remoteConnected else status == Status.Started
-                val shouldConnect = foreground && screenOn && visibleCount > 0 && serviceReady
-                shouldConnect to remoteServerId
-            }.distinctUntilChanged().collect { (shouldConnect, _) ->
+            ) { foreground, screenOn, visibleCount, status ->
+                foreground && screenOn && visibleCount > 0 && status == Status.Started
+            }.distinctUntilChanged().collect { shouldConnect ->
                 if (shouldConnect) {
                     updateState { copy(isLoading = true) }
                     commandClient.connect()
@@ -103,9 +96,6 @@ class ConnectionsViewModel :
     }
 
     private suspend fun handleServiceStatusChange(status: Status) {
-        if (RemoteControlManager.remoteServer.value != null) {
-            return
-        }
         if (status != Status.Started) {
             clearConnections()
         }
@@ -145,7 +135,7 @@ class ConnectionsViewModel :
     fun closeConnection(connectionId: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.closeConnection(connectionId) }
+                checkNotNull(newStandaloneCommandClient()).use { it.closeConnection(connectionId) }
                 withContext(Dispatchers.Main) {
                     sendEvent(ConnectionsEvent.ConnectionClosed(connectionId))
                 }
@@ -158,7 +148,7 @@ class ConnectionsViewModel :
     fun closeAllConnections() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.closeConnections() }
+                checkNotNull(newStandaloneCommandClient()).use { it.closeConnections() }
                 withContext(Dispatchers.Main) {
                     sendEvent(ConnectionsEvent.AllConnectionsClosed)
                 }
