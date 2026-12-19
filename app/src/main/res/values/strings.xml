@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <!-- App -->
-    <string name="app_name" translatable="false">sing-box</string>
+    <string name="app_name" translatable="false">VANTIS</string>
     <string name="app_version_title">App version</string>
     <string name="badge_new">New</string>
     <string name="language">Language</string>
@@ -269,7 +269,7 @@
     <string name="local_network_permission_title">Local network permission</string>
     <string name="local_network_permission_description">Android 17 and later versions require the local network permission to access your Wi-Fi or Ethernet network. Android requests it as nearby devices.</string>
     <string name="notification_permission_title">Notification permission</string>
-    <string name="notification_permission_required_description">sing-box is unable to show real-time network speeds without the permission to send notifications. Please grant the permission or disable real-time network speeds notification before starting the service.</string>
+    <string name="notification_permission_required_description">VANTIS is unable to show real-time network speeds without the permission to send notifications. Please grant the permission or disable real-time network speeds notification before starting the service.</string>
     <string name="root_access_required">Root access required</string>
     <string name="root_access_denied">Root access denied</string>
 
@@ -360,10 +360,10 @@
     <string name="error_empty_configuration">Empty configuration</string>
     <string name="error_empty_file">Empty file</string>
     <string name="error_decode_profile">Failed to decode profile: %s</string>
-    <string name="error_invalid_configuration">Invalid sing-box configuration: %s</string>
+    <string name="error_invalid_configuration">Invalid VANTIS configuration: %s</string>
     <string name="error_profile_not_found">Profile not found</string>
     <string name="error_configuration_file_not_found">Configuration file not found</string>
-    <string name="error_invalid_remote_profile_uri">Not a valid sing-box remote profile URI</string>
+    <string name="error_invalid_remote_profile_uri">Not a valid VANTIS remote profile URI</string>
     <string name="error_parse_profile_link">Failed to parse profile link</string>
     <string name="error_start_command_server">Start command server</string>
     <string name="error_create_service">Create service</string>
@@ -577,7 +577,7 @@
     <string name="taildrop_no_files_selected">No files selected</string>
     <string name="taildrop_connecting">Connecting…</string>
     <string name="taildrop_dismiss">Dismiss</string>
-    <string name="taildrop_open_app">Open sing-box</string>
+    <string name="taildrop_open_app">Open VANTIS</string>
     <string name="taildrop_notification_title">Sending files</string>
 
     <!-- STUN Test -->
@@ -632,7 +632,7 @@
     <string name="power_report_enable_description">A report is saved for each service run</string>
 
     <!-- Xposed Module -->
-    <string name="xposed_description">Privileged Enhancement for sing-box</string>
+    <string name="xposed_description">Privileged Enhancement for VANTIS</string>
 
     <!-- Privileged Enhancement -->
     <string name="privilege_module_title">Privilege modules</string>
