@@ -32,15 +32,11 @@ data class EditProfileUiState(
     val icon: String? = null,
     val profileType: TypedProfile.Type? = null,
     val remoteUrl: String = "",
-    val autoUpdate: Boolean = false,
-    val autoUpdateInterval: Int = 60,
     val lastUpdated: Date? = null,
     // Original values for change detection
     val originalName: String = "",
     val originalIcon: String? = null,
     val originalRemoteUrl: String = "",
-    val originalAutoUpdate: Boolean = false,
-    val originalAutoUpdateInterval: Int = 60,
     // State flags
     val hasChanges: Boolean = false,
     val isLoading: Boolean = true,
@@ -48,7 +44,6 @@ data class EditProfileUiState(
     val showUpdateSuccess: Boolean = false,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
-    val autoUpdateIntervalError: String? = null,
     val showIconDialog: Boolean = false,
 )
 
@@ -85,10 +80,6 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                         profileType = typedProfile.type,
                         remoteUrl = typedProfile.remoteURL,
                         originalRemoteUrl = typedProfile.remoteURL,
-                        autoUpdate = typedProfile.autoUpdate,
-                        originalAutoUpdate = typedProfile.autoUpdate,
-                        autoUpdateInterval = typedProfile.autoUpdateInterval,
-                        originalAutoUpdateInterval = typedProfile.autoUpdateInterval,
                         lastUpdated = typedProfile.lastUpdated,
                         isLoading = false,
                     )
@@ -148,54 +139,13 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
         }
     }
 
-    fun updateAutoUpdate(enabled: Boolean) {
-        _uiState.update { state ->
-            state.copy(
-                autoUpdate = enabled,
-                hasChanges =
-                checkHasChanges(
-                    state.copy(autoUpdate = enabled),
-                ),
-            )
-        }
-    }
-
-    fun updateAutoUpdateInterval(interval: String) {
-        val intValue = interval.toIntOrNull() ?: 60
-        val error =
-            when {
-                interval.isBlank() -> getApplication<Application>().getString(R.string.profile_input_required)
-                intValue < 15 -> getApplication<Application>().getString(R.string.profile_auto_update_interval_minimum_hint)
-                else -> null
-            }
-
-        _uiState.update { state ->
-            state.copy(
-                autoUpdateInterval = intValue,
-                autoUpdateIntervalError = error,
-                hasChanges =
-                if (error == null) {
-                    checkHasChanges(state.copy(autoUpdateInterval = intValue))
-                } else {
-                    state.hasChanges
-                },
-            )
-        }
-    }
-
     private fun checkHasChanges(state: EditProfileUiState): Boolean = state.name != state.originalName ||
         state.icon != state.originalIcon ||
-        state.remoteUrl != state.originalRemoteUrl ||
-        state.autoUpdate != state.originalAutoUpdate ||
-        state.autoUpdateInterval != state.originalAutoUpdateInterval
+        state.remoteUrl != state.originalRemoteUrl
 
     fun saveChanges() {
         val state = _uiState.value
         val profile = state.profile ?: return
-
-        if (state.autoUpdateIntervalError != null) {
-            return
-        }
 
         viewModelScope.launch(Dispatchers.IO) {
             _uiState.update { it.copy(isSaving = true) }
@@ -206,8 +156,6 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                 profile.icon = state.icon
                 profile.typed.remoteURL = state.remoteUrl
 
-                profile.typed.autoUpdate = state.autoUpdate
-                profile.typed.autoUpdateInterval = state.autoUpdateInterval
 
                 // Save to database
                 ProfileManager.update(profile)
@@ -218,8 +166,6 @@ class EditProfileViewModel(application: Application) : AndroidViewModel(applicat
                         originalName = state.name,
                         originalIcon = state.icon,
                         originalRemoteUrl = state.remoteUrl,
-                        originalAutoUpdate = state.autoUpdate,
-                        originalAutoUpdateInterval = state.autoUpdateInterval,
                         hasChanges = false,
                         isSaving = false,
                     )

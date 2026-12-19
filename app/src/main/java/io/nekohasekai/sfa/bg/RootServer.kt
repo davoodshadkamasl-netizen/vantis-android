@@ -5,7 +5,6 @@ import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.IBinder
-import android.os.ParcelFileDescriptor
 import android.os.RemoteCallbackList
 import android.os.RemoteException
 import android.util.Log
@@ -61,11 +60,6 @@ class RootServer : RootService() {
         override fun getInstalledPackages(flags: Int, userId: Int): ParceledListSlice<PackageInfo> {
             val allPackages = PrivilegedServiceUtils.getInstalledPackages(flags, userId)
             return ParceledListSlice(allPackages)
-        }
-
-        override fun installPackage(apk: ParcelFileDescriptor?, size: Long, userId: Int) {
-            if (apk == null) throw IOException("APK file descriptor is null")
-            PrivilegedServiceUtils.installPackage(apk, size, userId)
         }
 
         override fun exportDebugInfo(outputPath: String?): String = DebugInfoExporter.export(

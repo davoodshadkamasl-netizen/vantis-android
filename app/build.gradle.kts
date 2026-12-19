@@ -201,7 +201,6 @@ dependencies {
     val guavaVersion24 = "33.8.0-android"
     val lifecycleVersion24 = "2.11.1"
     val roomVersion24 = "2.8.5"
-    val workVersion24 = "2.12.0"
     val cameraVersion24 = "1.7.0"
     val browserVersion24 = "1.10.0"
     val webkitVersion24 = "1.18.0"
@@ -213,7 +212,6 @@ dependencies {
     val guavaVersion21 = "33.4.8-android"
     val lifecycleVersion21 = "2.9.4"
     val roomVersion21 = "2.7.2"
-    val workVersion21 = "2.10.5"
     val cameraVersion21 = "1.4.2"
     val browserVersion21 = "1.9.0"
     val webkitVersion21 = "1.14.0"
@@ -240,7 +238,6 @@ dependencies {
     "playImplementation"("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion24")
     "playImplementation"("androidx.lifecycle:lifecycle-process:$lifecycleVersion24")
     "playImplementation"("androidx.room:room-runtime:$roomVersion24")
-    "playImplementation"("androidx.work:work-runtime-ktx:$workVersion24")
     "playImplementation"("androidx.camera:camera-view:$cameraVersion24")
     "playImplementation"("androidx.camera:camera-lifecycle:$cameraVersion24")
     "playImplementation"("androidx.camera:camera-camera2:$cameraVersion24")
@@ -259,7 +256,6 @@ dependencies {
     "otherImplementation"("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion24")
     "otherImplementation"("androidx.lifecycle:lifecycle-process:$lifecycleVersion24")
     "otherImplementation"("androidx.room:room-runtime:$roomVersion24")
-    "otherImplementation"("androidx.work:work-runtime-ktx:$workVersion24")
     "otherImplementation"("androidx.camera:camera-view:$cameraVersion24")
     "otherImplementation"("androidx.camera:camera-lifecycle:$cameraVersion24")
     "otherImplementation"("androidx.camera:camera-camera2:$cameraVersion24")
@@ -278,7 +274,6 @@ dependencies {
     "otherLegacyImplementation"("androidx.lifecycle:lifecycle-viewmodel-ktx:$lifecycleVersion21")
     "otherLegacyImplementation"("androidx.lifecycle:lifecycle-process:$lifecycleVersion21")
     "otherLegacyImplementation"("androidx.room:room-runtime:$roomVersion21")
-    "otherLegacyImplementation"("androidx.work:work-runtime-ktx:$workVersion21")
     "otherLegacyImplementation"("androidx.camera:camera-view:$cameraVersion21")
     "otherLegacyImplementation"("androidx.camera:camera-lifecycle:$cameraVersion21")
     "otherLegacyImplementation"("androidx.camera:camera-camera2:$cameraVersion21")
@@ -303,7 +298,6 @@ dependencies {
     "otherLegacyImplementation"("com.blacksquircle.ui:language-json:2.2.0")
 
     // Play Store specific
-    "playImplementation"("com.google.android.play:app-update-ktx:2.1.0")
     "playImplementation"("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 
     // Shizuku (play and other flavors, API 24+ only)
