@@ -31,6 +31,13 @@ private val DarkColorScheme =
         onBackground = VantisText,
         surface = VantisBackground,
         onSurface = VantisText,
+        surfaceDim = VantisDeepBackground,
+        surfaceBright = VantisSurface,
+        surfaceContainerLowest = VantisDeepBackground,
+        surfaceContainerLow = VantisBackground,
+        surfaceContainer = VantisSurface,
+        surfaceContainerHigh = VantisSurface,
+        surfaceContainerHighest = VantisBlueSurface,
         surfaceVariant = VantisSurface,
         onSurfaceVariant = VantisSecondaryText,
         error = VantisPurple,
@@ -43,6 +50,7 @@ private val DarkColorScheme =
         inverseOnSurface = VantisDeepBackground,
         inversePrimary = VantisBlueSurface,
         surfaceTint = VantisBlue,
+        scrim = VantisDeepBackground,
     )
 
 // Retained for a future explicitly approved light-mode release; not selected by the app.
@@ -71,10 +79,10 @@ private val DarkStatusColors =
 
 private val LightStatusColors =
     StatusColors(
-        good = Color(0xFF3D8168),
-        medium = Color(0xFFA8742F),
-        bad = Color(0xFFC25E32),
-        info = Color(0xFF4A7BA6),
+        good = VantisGreen,
+        medium = VantisBlue,
+        bad = VantisPurple,
+        info = VantisSecondaryText,
     )
 
 val LocalStatusColors = staticCompositionLocalOf { DarkStatusColors }
