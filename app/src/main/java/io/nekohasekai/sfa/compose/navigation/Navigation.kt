@@ -35,10 +35,6 @@ import io.nekohasekai.sfa.compose.screen.settings.ProfileOverrideScreen
 import io.nekohasekai.sfa.compose.screen.settings.RemoteControlScreen
 import io.nekohasekai.sfa.compose.screen.settings.ServiceSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.SettingsScreen
-import io.nekohasekai.sfa.compose.screen.settings.TailscaleFontPickerScreen
-import io.nekohasekai.sfa.compose.screen.settings.TailscaleGhosttyConfigEditorScreen
-import io.nekohasekai.sfa.compose.screen.settings.TailscaleTerminalConfigScreen
-import io.nekohasekai.sfa.compose.screen.settings.TailscaleThemePickerScreen
 import io.nekohasekai.sfa.compose.screen.tools.CrashReportDetailScreen
 import io.nekohasekai.sfa.compose.screen.tools.CrashReportFileContentScreen
 import io.nekohasekai.sfa.compose.screen.tools.CrashReportListScreen
@@ -54,21 +50,8 @@ import io.nekohasekai.sfa.compose.screen.tools.PowerReportFileContentScreen
 import io.nekohasekai.sfa.compose.screen.tools.PowerReportListScreen
 import io.nekohasekai.sfa.compose.screen.tools.PowerReportMetadataScreen
 import io.nekohasekai.sfa.compose.screen.tools.STUNTestScreen
-import io.nekohasekai.sfa.compose.screen.tools.TaildropInboxScreen
-import io.nekohasekai.sfa.compose.screen.tools.TaildropViewModel
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleEndpointScreen
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleExitNodePickerScreen
-import io.nekohasekai.sfa.compose.screen.tools.TailscalePeerScreen
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHPromptScreen
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHSharedViewModel
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHTerminalScreen
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleStatusViewModel
-import io.nekohasekai.sfa.compose.screen.tools.ToolsScreen
 import io.nekohasekai.sfa.compose.screen.tools.VPNEndpointScreen
 import io.nekohasekai.sfa.compose.screen.tools.VPNStatusViewModel
-import io.nekohasekai.sfa.compose.screen.usbip.USBIPDeviceDetailScreen
-import io.nekohasekai.sfa.compose.screen.usbip.USBIPServerScreen
-import io.nekohasekai.sfa.compose.screen.usbip.USBIPStatusViewModel
 import io.nekohasekai.sfa.constant.Status
 
 private val slideInFromRight: AnimatedContentTransitionScope<*>.() -> androidx.compose.animation.EnterTransition = {
@@ -100,9 +83,6 @@ fun NavHost(
     logViewModel: LogViewModel? = null,
     groupsViewModel: GroupsViewModel? = null,
     connectionsViewModel: ConnectionsViewModel? = null,
-    tailscaleStatusViewModel: TailscaleStatusViewModel? = null,
-    tailscaleSSHSharedViewModel: TailscaleSSHSharedViewModel? = null,
-    usbIPStatusViewModel: USBIPStatusViewModel? = null,
     vpnStatusViewModel: VPNStatusViewModel? = null,
     modifier: Modifier = Modifier,
 ) {
@@ -250,22 +230,6 @@ fun NavHost(
             }
         }
 
-        composable(Screen.Tools.route) {
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
-            val vpnViewModel: VPNStatusViewModel = vpnStatusViewModel ?: viewModel()
-            ToolsScreen(
-                navController = navController,
-                tailscaleViewModel = tailscaleViewModel,
-                sshSharedViewModel = sshSharedViewModel,
-                usbIPViewModel = usbIPViewModel,
-                vpnViewModel = vpnViewModel,
-                showStatusBar = showStatusBar,
-            )
-        }
-
-        // Tools subscreens with slide animations
         composable(
             route = "tools/network_quality",
             enterTransition = slideInFromRight,
@@ -284,36 +248,6 @@ fun NavHost(
             popExitTransition = slideOutToRight,
         ) {
             STUNTestScreen(navController = navController, serviceStatus = serviceStatus)
-        }
-
-        composable(
-            route = "tools/usbip/{serverTag}",
-            arguments = listOf(navArgument("serverTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val serverTag = Uri.decode(backStackEntry.arguments?.getString("serverTag") ?: return@composable)
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
-            USBIPServerScreen(navController = navController, viewModel = usbIPViewModel, serverTag = serverTag)
-        }
-
-        composable(
-            route = "tools/usbip/{serverTag}/device/{deviceKey}",
-            arguments = listOf(
-                navArgument("serverTag") { type = NavType.StringType },
-                navArgument("deviceKey") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val serverTag = Uri.decode(backStackEntry.arguments?.getString("serverTag") ?: return@composable)
-            val deviceKey = Uri.decode(backStackEntry.arguments?.getString("deviceKey") ?: return@composable)
-            val usbIPViewModel: USBIPStatusViewModel = usbIPStatusViewModel ?: viewModel()
-            USBIPDeviceDetailScreen(navController = navController, viewModel = usbIPViewModel, serverTag = serverTag, deviceKey = deviceKey)
         }
 
         composable(
@@ -338,111 +272,6 @@ fun NavHost(
         ) { backStackEntry ->
             val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@composable
             VPNEndpointScreen(navController, vpnStatusViewModel ?: viewModel(), endpointTag)
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}",
-            arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            TailscaleEndpointScreen(navController = navController, viewModel = tailscaleViewModel, sshSharedViewModel = sshSharedViewModel, endpointTag = endpointTag)
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}/taildrop",
-            arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val taildropViewModel: TaildropViewModel = viewModel()
-            TaildropInboxScreen(
-                navController = navController,
-                viewModel = taildropViewModel,
-                endpointTag = endpointTag,
-            )
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}/exit_node",
-            arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            TailscaleExitNodePickerScreen(navController = navController, viewModel = tailscaleViewModel, endpointTag = endpointTag)
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}/peer/{peerId}",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val peerId = Uri.decode(backStackEntry.arguments?.getString("peerId") ?: return@composable)
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            TailscalePeerScreen(navController = navController, viewModel = tailscaleViewModel, endpointTag = endpointTag, peerId = peerId)
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}/peer/{peerId}/ssh",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = Uri.decode(backStackEntry.arguments?.getString("endpointTag") ?: return@composable)
-            val peerId = Uri.decode(backStackEntry.arguments?.getString("peerId") ?: return@composable)
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            TailscaleSSHPromptScreen(
-                navController = navController,
-                sharedViewModel = sshSharedViewModel,
-                viewModel = tailscaleViewModel,
-                endpointTag = endpointTag,
-                peerId = peerId,
-            )
-        }
-
-        composable(
-            route = "tools/tailscale/{endpointTag}/peer/{peerId}/terminal",
-            arguments = listOf(
-                navArgument("endpointTag") { type = NavType.StringType },
-                navArgument("peerId") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val sshSharedViewModel: TailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel ?: viewModel()
-            val tailscaleViewModel: TailscaleStatusViewModel = tailscaleStatusViewModel ?: viewModel()
-            TailscaleSSHTerminalScreen(
-                navController = navController,
-                sharedViewModel = sshSharedViewModel,
-                tailscaleViewModel = tailscaleViewModel,
-            )
         }
 
         composable(
@@ -710,50 +539,6 @@ fun NavHost(
             popExitTransition = slideOutToRight,
         ) {
             PrivilegeSettingsManageScreen(onBack = { navController.navigateUp() }, serviceStatus = serviceStatus)
-        }
-
-        composable(
-            route = "settings/tailscale/terminal_config",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            TailscaleTerminalConfigScreen(navController = navController)
-        }
-
-        composable(
-            route = "settings/tailscale/theme_picker/{isDark}",
-            arguments = listOf(navArgument("isDark") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val isDarkStr = backStackEntry.arguments?.getString("isDark") ?: "false"
-            TailscaleThemePickerScreen(navController = navController, isDark = isDarkStr == "true")
-        }
-
-        composable(
-            route = "settings/tailscale/config_editor/{isDark}",
-            arguments = listOf(navArgument("isDark") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val isDarkStr = backStackEntry.arguments?.getString("isDark") ?: "false"
-            TailscaleGhosttyConfigEditorScreen(navController = navController, isDark = isDarkStr == "true")
-        }
-
-        composable(
-            route = "settings/tailscale/font_picker",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            TailscaleFontPickerScreen(navController = navController)
         }
 
         composable(
