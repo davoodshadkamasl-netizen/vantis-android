@@ -53,11 +53,27 @@ object ShizukuPackageManager {
         false
     }
 
-    fun isAvailable(): Boolean = ShizukuInstaller.isAvailable()
+    fun isAvailable(): Boolean = try {
+        Shizuku.pingBinder()
+    } catch (e: Exception) {
+        false
+    }
 
-    fun checkPermission(): Boolean = ShizukuInstaller.checkPermission()
+    fun checkPermission(): Boolean = try {
+        if (Shizuku.isPreV11()) {
+            false
+        } else {
+            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        }
+    } catch (e: Exception) {
+        false
+    }
 
-    fun requestPermission() = ShizukuInstaller.requestPermission()
+    fun requestPermission() {
+        if (!Shizuku.isPreV11()) {
+            Shizuku.requestPermission(SHIZUKU_PERMISSION_REQUEST_CODE)
+        }
+    }
 
     fun refresh() {
         _shizukuInstalled.value = isShizukuInstalled()
