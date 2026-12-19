@@ -151,7 +151,6 @@ import io.nekohasekai.sfa.ktx.launchCustomTab
 import io.nekohasekai.sfa.update.UpdateState
 import io.nekohasekai.sfa.utils.AppLanguage
 import io.nekohasekai.sfa.utils.RemoteControlManager
-import io.nekohasekai.sfa.vendor.Vendor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -239,17 +238,6 @@ class MainActivity :
             connection.reconnect()
             RemoteControlManager.restore()
 
-            UpdateState.loadFromCache()
-            if (Settings.checkUpdateEnabled) {
-                lifecycleScope.launch(Dispatchers.IO) {
-                    try {
-                        val updateInfo = Vendor.checkUpdateAsync()
-                        UpdateState.setUpdate(updateInfo)
-                    } catch (_: Exception) {
-                        UpdateState.setUpdate(null)
-                    }
-                }
-            }
 
             handleIntent(intent)
 
