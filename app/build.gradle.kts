@@ -376,13 +376,6 @@ dependencies {
     implementation("com.github.jeziellago:compose-markdown:0.7.3")
     implementation("org.kodein.emoji:emoji-kt:2.5.0")
 
-    // Terminal emulator
-    val libghosttyVersion = "0.1.0-SNAPSHOT"
-    implementation("io.github.sagernet:libghostty-android:$libghosttyVersion")
-    implementation("io.github.sagernet:libghostty-android-extras:$libghosttyVersion")
-    "playImplementation"("io.github.sagernet:libghostty-android-compose:$libghosttyVersion")
-    "otherImplementation"("io.github.sagernet:libghostty-android-compose:$libghosttyVersion")
-    "otherLegacyImplementation"("io.github.sagernet:libghostty-android-compose-legacy:$libghosttyVersion")
 
     // Xposed API for self-hooking VPN hide module
     compileOnly("de.robv.android.xposed:api:82")
