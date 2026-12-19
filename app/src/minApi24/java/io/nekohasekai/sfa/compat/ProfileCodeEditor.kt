@@ -73,16 +73,12 @@ class ProfileCodeEditor(context: Context, private val syntax: CodeEditorSyntax =
                 InsetDrawable(scrollbarThumb, (6 * context.resources.displayMetrics.density).toInt(), 0, 0, 0),
             )
             setEditorLanguage(
-                if (syntax == CodeEditorSyntax.GHOSTTY_CONFIG) {
-                    GhosttyConfigLanguage()
-                } else {
-                    ConfigJsonLanguage(TsLanguageSpec(TSLanguageJson.getInstance(), JSON_HIGHLIGHTS, JSON_BLOCKS, JSON_BRACKETS)) {
-                        TextStyle.makeStyle(EditorColorScheme.LITERAL) applyTo "string"
-                        TextStyle.makeStyle(EditorColorScheme.ATTRIBUTE_NAME) applyTo "string.special.key"
-                        TextStyle.makeStyle(EditorColorScheme.ATTRIBUTE_VALUE) applyTo "number"
-                        TextStyle.makeStyle(EditorColorScheme.KEYWORD, true) applyTo "constant.builtin"
-                        TextStyle.makeStyle(EditorColorScheme.OPERATOR) applyTo "escape"
-                    }
+                ConfigJsonLanguage(TsLanguageSpec(TSLanguageJson.getInstance(), JSON_HIGHLIGHTS, JSON_BLOCKS, JSON_BRACKETS)) {
+                    TextStyle.makeStyle(EditorColorScheme.LITERAL) applyTo "string"
+                    TextStyle.makeStyle(EditorColorScheme.ATTRIBUTE_NAME) applyTo "string.special.key"
+                    TextStyle.makeStyle(EditorColorScheme.ATTRIBUTE_VALUE) applyTo "number"
+                    TextStyle.makeStyle(EditorColorScheme.KEYWORD, true) applyTo "constant.builtin"
+                    TextStyle.makeStyle(EditorColorScheme.OPERATOR) applyTo "escape"
                 },
             )
             getComponent(EditorAutoCompletion::class.java).popup.setOnDismissListener {
