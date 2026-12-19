@@ -129,7 +129,7 @@ fun TailscalePeerScreen(
                                     .size(6.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (peer?.online == true) Color(0xFF4CAF50) else Color.Gray,
+                                        if (peer?.online == true) VantisBrightGreen else VantisSecondaryText,
                                     ),
                             )
                             Text(
