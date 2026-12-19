@@ -625,7 +625,7 @@ private fun peerBadges(peer: TailscalePeerData): List<PeerBadge> {
             }
         }
         else -> {
-            badges += PeerBadge(stringResource(R.string.tailscale_key_expiry_disabled), Color.Gray)
+            badges += PeerBadge(stringResource(R.string.tailscale_key_expiry_disabled), VantisSecondaryText)
         }
     }
     if (peer.sshHostKeys.isNotEmpty()) {
@@ -653,5 +653,5 @@ private fun stateColor(state: String): Color = when (state) {
     "Running" -> LocalStatusColors.current.good
     "Starting" -> LocalStatusColors.current.medium
     "NeedsLogin", "NeedsMachineAuth" -> LocalStatusColors.current.bad
-    else -> Color.Gray
+    else -> VantisSecondaryText
 }
