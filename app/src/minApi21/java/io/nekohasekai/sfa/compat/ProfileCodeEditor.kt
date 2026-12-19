@@ -20,7 +20,7 @@ class ProfileCodeEditor(context: Context, syntax: CodeEditorSyntax = CodeEditorS
 
     private val editor =
         ManualScrollTextProcessor(context).apply {
-            language = if (syntax == CodeEditorSyntax.JSON) JsonLanguage() else null
+            language = JsonLanguage()
             textSize = 14f
             setPadding(16, 16, 16, 16)
             typeface = Typeface.MONOSPACE
