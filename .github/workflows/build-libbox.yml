@@ -1,0 +1,102 @@
+name: Build libbox AARs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vantis-libbox-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-libbox:
+    name: Build libbox AARs only
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout VANTIS
+        uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8
+
+      - name: Read pinned project versions
+        id: versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(sed -n 's/^VERSION_NAME=//p' version.properties)"
+          GO_VERSION="$(sed -n 's/^GO_VERSION=//p' version.properties)"
+          test -n "$VERSION"
+          test -n "$GO_VERSION"
+          test "$VERSION" = "1.15.0-beta.3"
+          {
+            echo "version=$VERSION"
+            echo "go_version=$GO_VERSION"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ steps.versions.outputs.go_version }}
+          cache: false
+
+      - name: Set up Android NDK
+        id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: 28.0.13004108
+
+      - name: Set up Java
+        uses: actions/setup-java@03ad4de0992f5dab5e18fcb136590ce7c4a0ac95
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install Kotlin compiler
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://github.com/JetBrains/kotlin/releases/download/v2.4.10/kotlin-compiler-2.4.10.zip -o kotlin.zip
+          echo '473dd66c7a3ef4b182065b3da670466c1bf2773a9dbb0ed8b33a39fe9d4f876d  kotlin.zip' | sha256sum -c -
+          unzip -q kotlin.zip
+          rm kotlin.zip
+          echo "$PWD/kotlinc/bin" >> "$GITHUB_PATH"
+          echo "KOTLIN_HOME=$PWD/kotlinc" >> "$GITHUB_ENV"
+
+      - name: Fetch pinned sing-box source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init sing-box
+          git -C sing-box remote add origin https://github.com/SagerNet/sing-box.git
+          git -C sing-box fetch --depth=1 origin v${{ steps.versions.outputs.version }}
+          git -C sing-box checkout --detach FETCH_HEAD
+          test "$(git -C sing-box rev-parse HEAD)" = "360da27441c6ce16619b2aeb743be3e26b521e55"
+
+      - name: Build the two Android AARs
+        working-directory: sing-box
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          GOTOOLCHAIN: local
+        run: |
+          set -euo pipefail
+          mkdir -p "${{ github.workspace }}/dist"
+          go tool sing-ffi build experimental/libbox/ffi.json \
+            --platform android \
+            --set VERSION=${{ steps.versions.outputs.version }} \
+            --set OUT=${{ github.workspace }}/dist
+          test -s "${{ github.workspace }}/dist/libbox.aar"
+          test -s "${{ github.workspace }}/dist/libbox-legacy.aar"
+          sha256sum "${{ github.workspace }}/dist/libbox.aar" "${{ github.workspace }}/dist/libbox-legacy.aar"
+
+      - name: Upload libbox artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: vantis-libbox
+          path: |
+            dist/libbox.aar
+            dist/libbox-legacy.aar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 14
