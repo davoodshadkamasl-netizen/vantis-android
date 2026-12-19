@@ -25,7 +25,8 @@ jobs:
         run: |
           set -euo pipefail
           VERSION="$(sed -n 's/^VERSION_NAME=//p' version.properties)"
-          GO_VERSION="$(sed -n 's/^GO_VERSION=//p' version.properties)"
+          GO_VERSION_RAW="$(sed -n 's/^GO_VERSION=//p' version.properties)"
+          GO_VERSION="${GO_VERSION_RAW#go}"
           test -n "$VERSION"
           test -n "$GO_VERSION"
           test "$VERSION" = "1.15.0-beta.3"
