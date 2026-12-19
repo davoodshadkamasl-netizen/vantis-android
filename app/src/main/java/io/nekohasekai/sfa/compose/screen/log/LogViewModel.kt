@@ -1,12 +1,11 @@
 package io.nekohasekai.sfa.compose.screen.log
 
 import androidx.lifecycle.viewModelScope
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.LogEntry
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
 import io.nekohasekai.sfa.utils.CommandClient
-import io.nekohasekai.sfa.utils.CommandTarget
-import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -29,24 +28,14 @@ class LogViewModel :
             connectionType = CommandClient.ConnectionType.Log,
             handler = this,
         )
-    private var lastServiceStatus: Status = Status.Stopped
     private val serviceStatusFlow = MutableStateFlow(Status.Stopped)
 
     init {
         viewModelScope.launch {
-            combine(
-                AppLifecycleObserver.isForeground,
-                RemoteControlManager.remoteServer,
-                RemoteControlManager.isConnected,
-                serviceStatusFlow,
-            ) { foreground, remoteServer, remoteConnected, status ->
-                SessionTarget(
-                    connect = foreground &&
-                        if (remoteServer != null) remoteConnected else status == Status.Started,
-                    remoteServerId = remoteServer?.id,
-                )
-            }.distinctUntilChanged().collect { target ->
-                if (target.connect) {
+            combine(AppLifecycleObserver.isForeground, serviceStatusFlow) { foreground, status ->
+                foreground && status == Status.Started
+            }.distinctUntilChanged().collect { shouldConnect ->
+                if (shouldConnect) {
                     commandClient.connect()
                 } else {
                     commandClient.disconnect()
@@ -55,8 +44,6 @@ class LogViewModel :
         }
     }
 
-    private data class SessionTarget(val connect: Boolean, val remoteServerId: Long?)
-
     private fun processLogEntry(entry: LogEntry): LogEntryData {
         val priority = entry.level
         val level = LogLevel.entries.find { it.priority == priority } ?: LogLevel.Default
@@ -64,13 +51,9 @@ class LogViewModel :
     }
 
     override fun updateServiceStatus(status: Status) {
-        lastServiceStatus = status
         serviceStatusFlow.value = status
         _uiState.update { it.copy(serviceStatus = status) }
 
-        if (RemoteControlManager.remoteServer.value != null) {
-            return
-        }
         when (status) {
             Status.Stopped, Status.Stopping -> {
                 _uiState.update { it.copy(isConnected = false) }
@@ -110,7 +93,7 @@ class LogViewModel :
             val sent =
                 withContext(Dispatchers.IO) {
                     runCatching {
-                        CommandTarget.useStandaloneClient { it.clearLogs() }
+                        checkNotNull(newStandaloneCommandClient()).use { it.clearLogs() }
                     }.isSuccess
                 }
             // With the service stopped there is no broadcast to clear the UI,
