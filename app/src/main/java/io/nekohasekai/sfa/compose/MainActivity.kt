@@ -788,6 +788,7 @@ class MainActivity :
         val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true
         val isConnectionsDetail = currentRoute?.startsWith("connections/detail") == true
         val isProfileRoute = currentRoute?.startsWith("profile/") == true
+        val isSubScreen = isSettingsSubScreen || isConnectionsDetail || isProfileRoute
         val currentRootRoute =
             when {
                 isSettingsSubScreen -> Screen.Settings.route
