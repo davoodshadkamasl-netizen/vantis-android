@@ -1,5 +1,6 @@
 package io.nekohasekai.sfa.compose.screen.dashboard
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -137,7 +139,7 @@ fun DashboardScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().background(Color.Red),
     ) {
         val bottomPadding = when {
             showStartFab -> 88.dp
@@ -258,6 +260,15 @@ fun DashboardScreen(
                 }
             }
         }
+        Text(
+            text = "VANTIS BUILD PROOF - OTHER DEBUG",
+            color = Color.White,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = 8.dp)
+                .background(Color.Black)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+        )
     }
 }
 
