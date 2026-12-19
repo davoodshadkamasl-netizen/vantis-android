@@ -1,10 +1,8 @@
 package io.nekohasekai.sfa.database
 
-import android.os.Build
 import androidx.room.Room
 import io.nekohasekai.libbox.hasTunInbound
 import io.nekohasekai.sfa.Application
-import io.nekohasekai.sfa.BuildConfig
 import io.nekohasekai.sfa.bg.ProxyService
 import io.nekohasekai.sfa.bg.VPNService
 import io.nekohasekai.sfa.constant.Path
