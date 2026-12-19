@@ -161,12 +161,8 @@ fun DashboardScreen(
             val actuallyVisibleCards =
                 uiState.visibleCards.filter { cardGroup ->
                     when {
-                        // The remote dashboard only renders cards backed by the
-                        // command protocol: profiles and system proxy are
-                        // operations on the local device.
                         isRemote ->
                             cardGroup != CardGroup.Profiles &&
-                                cardGroup != CardGroup.SystemProxy &&
                                 serviceRunning &&
                                 isCardAvailableWhenServiceRunning(cardGroup, uiState)
 
@@ -194,7 +190,6 @@ fun DashboardScreen(
                                 cardGroup = cardGroup,
                                 uiState = uiState,
                                 onClashModeSelected = viewModel::selectClashMode,
-                                onSystemProxyToggle = viewModel::toggleSystemProxy,
                                 // Profile card specific props
                                 profiles = uiState.profiles,
                                 selectedProfileId = uiState.selectedProfileId,
@@ -231,7 +226,6 @@ fun DashboardScreen(
                             uiState = uiState,
                             serviceStatus = serviceStatus,
                             onClashModeSelected = viewModel::selectClashMode,
-                            onSystemProxyToggle = viewModel::toggleSystemProxy,
                             // Profile card specific props
                             profiles = uiState.profiles,
                             selectedProfileId = uiState.selectedProfileId,
@@ -311,6 +305,5 @@ fun isCardAvailableWhenServiceRunning(cardGroup: CardGroup, uiState: DashboardUi
     CardGroup.DownloadTraffic -> uiState.trafficVisible
     CardGroup.Debug -> true // Debug info is always available when service is running
     CardGroup.Connections -> uiState.trafficVisible
-    CardGroup.SystemProxy -> uiState.systemProxyVisible
     CardGroup.Profiles -> true // This shouldn't be called for Profiles, but return true for safety
 }
