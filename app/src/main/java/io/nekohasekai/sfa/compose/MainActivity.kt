@@ -1000,18 +1000,6 @@ class MainActivity :
                         vpnStatusViewModel = vpnStatusViewModel,
                         modifier = Modifier.fillMaxSize(),
                     )
-                    // Temporary root-level proof: overlays every Compose navigation destination.
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.TopCenter)
-                            .background(Color.Red)
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        Text(
-                            text = "VANTIS COMPOSE ROOT BUILD PROOF",
-                            color = Color.White,
-                        )
-                    }
                     if (!useNavigationRail) {
                         if (isRemote) {
                             RemoteStatusBar(
