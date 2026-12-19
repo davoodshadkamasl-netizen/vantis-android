@@ -18,9 +18,7 @@ import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.database.TypedProfile
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
 import io.nekohasekai.sfa.utils.CommandClient
-import io.nekohasekai.sfa.utils.CommandTarget
 import io.nekohasekai.sfa.utils.HTTPClient
-import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -147,19 +145,10 @@ class DashboardViewModel :
         ProfileManager.registerCallback(::onProfilesChanged)
 
         viewModelScope.launch {
-            combine(
-                AppLifecycleObserver.isForeground,
-                RemoteControlManager.remoteServer,
-                RemoteControlManager.isConnected,
-                _serviceStatus,
-            ) { foreground, remoteServer, remoteConnected, status ->
-                SessionTarget(
-                    connect = foreground &&
-                        if (remoteServer != null) remoteConnected else status == Status.Started,
-                    remoteServerId = remoteServer?.id,
-                )
-            }.distinctUntilChanged().collect { target ->
-                if (target.connect) {
+            combine(AppLifecycleObserver.isForeground, _serviceStatus) { foreground, status ->
+                foreground && status == Status.Started
+            }.distinctUntilChanged().collect { shouldConnect ->
+                if (shouldConnect) {
                     commandClient.connect()
                 } else {
                     commandClient.disconnect()
@@ -167,8 +156,6 @@ class DashboardViewModel :
             }
         }
     }
-
-    private data class SessionTarget(val connect: Boolean, val remoteServerId: Long?)
 
     override fun onCleared() {
         super.onCleared()
@@ -437,12 +424,7 @@ class DashboardViewModel :
             updateState {
                 copy(
                     serviceStatus = status,
-                    isStatusVisible =
-                    if (RemoteControlManager.remoteServer.value != null) {
-                        isStatusVisible
-                    } else {
-                        status == Status.Starting || status == Status.Started
-                    },
+                    isStatusVisible = status == Status.Starting || status == Status.Started,
                 )
             }
             handleServiceStatusChange(status)
@@ -450,20 +432,13 @@ class DashboardViewModel :
     }
 
     private fun handleServiceStatusChange(status: Status) {
-        val isRemote = RemoteControlManager.remoteServer.value != null
         when (status) {
             Status.Started -> {
                 checkDeprecatedNotes()
-                if (isRemote) {
-                    return
-                }
                 reloadStartedAt()
             }
 
             Status.Stopped -> {
-                if (isRemote) {
-                    return
-                }
                 updateState {
                     copy(
                         hasGroups = false,
@@ -507,7 +482,7 @@ class DashboardViewModel :
     fun selectClashMode(mode: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.setClashMode(mode) }
+                checkNotNull(newStandaloneCommandClient()).use { it.setClashMode(mode) }
                 // Update UI state directly without reconnecting
                 withContext(Dispatchers.Main) {
                     updateState {
@@ -524,9 +499,7 @@ class DashboardViewModel :
     override fun onConnected() {
         viewModelScope.launch(Dispatchers.Main) {
             updateState { copy(isStatusVisible = true) }
-            // Returning from remote control skipped the local reloads that
-            // normally run when the service starts.
-            if (RemoteControlManager.remoteServer.value == null && _serviceStatus.value == Status.Started) {
+            if (_serviceStatus.value == Status.Started) {
                 reloadStartedAt()
             }
         }
