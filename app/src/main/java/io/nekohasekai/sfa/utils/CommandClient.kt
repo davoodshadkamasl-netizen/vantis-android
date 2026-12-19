@@ -15,7 +15,6 @@ import io.nekohasekai.libbox.OutboundGroup
 import io.nekohasekai.libbox.OutboundGroupItem
 import io.nekohasekai.libbox.StatusMessage
 import io.nekohasekai.libbox.newCommandClient
-import io.nekohasekai.libbox.newRemoteCommandClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -27,14 +26,12 @@ open class CommandClient(
     private val scope: CoroutineScope,
     private val connectionTypes: List<ConnectionType>,
     private val handler: Handler,
-    private val localOnly: Boolean = false,
 ) {
     constructor(
         scope: CoroutineScope,
         connectionType: ConnectionType,
         handler: Handler,
-        localOnly: Boolean = false,
-    ) : this(scope, listOf(connectionType), handler, localOnly)
+    ) : this(scope, listOf(connectionType), handler)
 
     private val additionalHandlers = mutableListOf<Handler>()
     private var cachedGroups: MutableList<OutboundGroup>? = null
@@ -111,8 +108,6 @@ open class CommandClient(
             previousClient = commandClient
             commandClient = null
         }
-        // A remote connect dials over the network and blocks until the probe
-        // completes, so it must run off the main thread.
         if (previousClient != null) {
             // The dropped Go-side Disconnected callback is suppressed by the epoch
             // bump, so the owner-initiated disconnect is reported deterministically.
@@ -124,7 +119,6 @@ open class CommandClient(
                     client.disconnect()
                 }
             }
-            val remoteServer = if (localOnly) null else CommandTarget.remoteServer
             val newClient: io.nekohasekai.libbox.CommandClient
             try {
                 val options = CommandClientOptions(
@@ -140,14 +134,7 @@ open class CommandClient(
                     },
                     statusInterval = 1L * 1000 * 1000 * 1000,
                 )
-                newClient =
-                    if (remoteServer != null) {
-                        checkNotNull(
-                            newRemoteCommandClient(ClientHandler(this@CommandClient, epoch), options, CommandTarget.libboxOptions(remoteServer)),
-                        )
-                    } else {
-                        checkNotNull(newCommandClient(ClientHandler(this@CommandClient, epoch), options))
-                    }
+                newClient = checkNotNull(newCommandClient(ClientHandler(this@CommandClient, epoch), options))
                 try {
                     newClient.connect()
                 } catch (e: Throwable) {
