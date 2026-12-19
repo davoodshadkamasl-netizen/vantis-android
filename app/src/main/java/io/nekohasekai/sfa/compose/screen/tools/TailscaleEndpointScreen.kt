@@ -608,7 +608,7 @@ private fun peerBadges(peer: TailscalePeerData): List<PeerBadge> {
     }
     when {
         peer.expired -> {
-            badges += PeerBadge(stringResource(R.string.tailscale_expired), Color(0xFFF44336))
+            badges += PeerBadge(stringResource(R.string.tailscale_expired), VantisPurple)
         }
         peer.keyExpiry > 0 -> {
             val expiryMs = peer.keyExpiry * 1000
@@ -621,7 +621,7 @@ private fun peerBadges(peer: TailscalePeerData): List<PeerBadge> {
                     DateUtils.MINUTE_IN_MILLIS,
                     DateUtils.FORMAT_ABBREV_RELATIVE,
                 ).toString()
-                badges += PeerBadge(stringResource(R.string.tailscale_expires_relative, rel), Color.Gray)
+                badges += PeerBadge(stringResource(R.string.tailscale_expires_relative, rel), VantisSecondaryText)
             }
         }
         else -> {
@@ -629,7 +629,7 @@ private fun peerBadges(peer: TailscalePeerData): List<PeerBadge> {
         }
     }
     if (peer.sshHostKeys.isNotEmpty()) {
-        badges += PeerBadge(stringResource(R.string.tailscale_ssh), Color(0xFF4CAF50))
+        badges += PeerBadge(stringResource(R.string.tailscale_ssh), VantisBrightGreen)
     }
     return badges
 }
