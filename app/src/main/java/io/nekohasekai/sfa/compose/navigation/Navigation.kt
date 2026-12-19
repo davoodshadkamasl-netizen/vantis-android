@@ -35,22 +35,7 @@ import io.nekohasekai.sfa.compose.screen.settings.ProfileOverrideScreen
 import io.nekohasekai.sfa.compose.screen.settings.RemoteControlScreen
 import io.nekohasekai.sfa.compose.screen.settings.ServiceSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.SettingsScreen
-import io.nekohasekai.sfa.compose.screen.tools.CrashReportDetailScreen
-import io.nekohasekai.sfa.compose.screen.tools.CrashReportFileContentScreen
-import io.nekohasekai.sfa.compose.screen.tools.CrashReportListScreen
-import io.nekohasekai.sfa.compose.screen.tools.CrashReportMetadataScreen
-import io.nekohasekai.sfa.compose.screen.tools.NetworkQualityScreen
-import io.nekohasekai.sfa.compose.screen.tools.OOMReportDetailScreen
-import io.nekohasekai.sfa.compose.screen.tools.OOMReportFileContentScreen
-import io.nekohasekai.sfa.compose.screen.tools.OOMReportListScreen
-import io.nekohasekai.sfa.compose.screen.tools.OOMReportMetadataScreen
 import io.nekohasekai.sfa.compose.screen.tools.OutboundPickerScreen
-import io.nekohasekai.sfa.compose.screen.tools.PowerReportDetailScreen
-import io.nekohasekai.sfa.compose.screen.tools.PowerReportFileContentScreen
-import io.nekohasekai.sfa.compose.screen.tools.PowerReportListScreen
-import io.nekohasekai.sfa.compose.screen.tools.PowerReportMetadataScreen
-import io.nekohasekai.sfa.compose.screen.tools.STUNTestScreen
-import io.nekohasekai.sfa.compose.screen.tools.VPNEndpointScreen
 import io.nekohasekai.sfa.compose.screen.tools.VPNStatusViewModel
 import io.nekohasekai.sfa.constant.Status
 
@@ -231,26 +216,6 @@ fun NavHost(
         }
 
         composable(
-            route = "tools/network_quality",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            NetworkQualityScreen(navController = navController, serviceStatus = serviceStatus)
-        }
-
-        composable(
-            route = "tools/stun_test",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            STUNTestScreen(navController = navController, serviceStatus = serviceStatus)
-        }
-
-        composable(
             route = "tools/outbound_picker/{selectedOutbound}",
             arguments = listOf(navArgument("selectedOutbound") { type = NavType.StringType }),
             enterTransition = slideInFromRight,
@@ -260,168 +225,6 @@ fun NavHost(
         ) { backStackEntry ->
             val selectedOutbound = Uri.decode(backStackEntry.arguments?.getString("selectedOutbound") ?: "")
             OutboundPickerScreen(navController = navController, selectedOutbound = selectedOutbound)
-        }
-
-        composable(
-            route = "tools/vpn/{endpointTag}",
-            arguments = listOf(navArgument("endpointTag") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val endpointTag = backStackEntry.arguments?.getString("endpointTag") ?: return@composable
-            VPNEndpointScreen(navController, vpnStatusViewModel ?: viewModel(), endpointTag)
-        }
-
-        composable(
-            route = "tools/crash_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            CrashReportListScreen(navController = navController)
-        }
-
-        composable(
-            route = "tools/crash_report/{reportId}",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            CrashReportDetailScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/crash_report/{reportId}/metadata",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            CrashReportMetadataScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/crash_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
-            CrashReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
-        }
-
-        composable(
-            route = "tools/oom_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            OOMReportListScreen(navController = navController, serviceStatus = serviceStatus)
-        }
-
-        composable(
-            route = "tools/oom_report/{reportId}",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            OOMReportDetailScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/oom_report/{reportId}/metadata",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            OOMReportMetadataScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/oom_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
-            OOMReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
-        }
-
-        composable(
-            route = "tools/power_report",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            PowerReportListScreen(navController = navController, serviceStatus = serviceStatus)
-        }
-
-        composable(
-            route = "tools/power_report/{reportId}",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            PowerReportDetailScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/power_report/{reportId}/metadata",
-            arguments = listOf(navArgument("reportId") { type = NavType.StringType }),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            PowerReportMetadataScreen(navController = navController, reportId = reportId)
-        }
-
-        composable(
-            route = "tools/power_report/{reportId}/file/{fileKind}",
-            arguments = listOf(
-                navArgument("reportId") { type = NavType.StringType },
-                navArgument("fileKind") { type = NavType.StringType },
-            ),
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) { backStackEntry ->
-            val reportId = backStackEntry.arguments?.getString("reportId") ?: return@composable
-            val fileKind = backStackEntry.arguments?.getString("fileKind") ?: return@composable
-            PowerReportFileContentScreen(navController = navController, reportId = reportId, fileKind = fileKind)
         }
 
         composable(Screen.Settings.route) {
