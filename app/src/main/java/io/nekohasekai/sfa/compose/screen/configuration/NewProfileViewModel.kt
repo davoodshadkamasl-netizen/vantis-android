@@ -28,8 +28,6 @@ data class NewProfileUiState(
     val profileSource: ProfileSource = ProfileSource.CreateNew,
     // Remote profile fields
     val remoteUrl: String = "",
-    val autoUpdate: Boolean = true,
-    val autoUpdateInterval: Int = 60,
     // File import
     val importUri: Uri? = null,
     val importFileName: String? = null,
@@ -113,15 +111,6 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
                 remoteUrlError = if (url.isNotBlank()) null else it.remoteUrlError,
             )
         }
-    }
-
-    fun updateAutoUpdate(enabled: Boolean) {
-        _uiState.update { it.copy(autoUpdate = enabled) }
-    }
-
-    fun updateAutoUpdateInterval(interval: String) {
-        val intValue = interval.toIntOrNull() ?: 60
-        _uiState.update { it.copy(autoUpdateInterval = intValue.coerceAtLeast(15)) }
     }
 
     fun setImportUri(uri: Uri, fileName: String?) {
@@ -283,8 +272,6 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
             TypedProfile().apply {
                 type = TypedProfile.Type.Remote
                 remoteURL = state.remoteUrl
-                autoUpdate = state.autoUpdate
-                autoUpdateInterval = state.autoUpdateInterval
                 lastUpdated = Date()
             }
 
