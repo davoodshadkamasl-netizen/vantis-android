@@ -59,7 +59,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +66,11 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.component.qr.QRCodeDialog
+import io.nekohasekai.sfa.compose.theme.VantisBrightGreen
+import io.nekohasekai.sfa.compose.theme.VantisBlue
+import io.nekohasekai.sfa.compose.theme.VantisPurple
+import io.nekohasekai.sfa.compose.theme.VantisSecondaryText
+import io.nekohasekai.sfa.compose.theme.VantisText
 import io.nekohasekai.sfa.compose.theme.LocalStatusColors
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
@@ -547,7 +551,7 @@ private fun PeerItem(
                 modifier = Modifier
                     .size(8.dp)
                     .clip(CircleShape)
-                    .background(if (peer.online) Color(0xFF4CAF50) else Color.Gray),
+                    .background(if (peer.online) VantisBrightGreen else VantisSecondaryText),
             )
         }
         Column(
@@ -597,10 +601,10 @@ private fun peerBadges(peer: TailscalePeerData): List<PeerBadge> {
     if (!peer.online) return emptyList()
     val badges = mutableListOf<PeerBadge>()
     if (peer.shareeNode) {
-        badges += PeerBadge(stringResource(R.string.tailscale_shared_in), Color(0xFFF44336))
+        badges += PeerBadge(stringResource(R.string.tailscale_shared_in), VantisPurple)
     }
     if (peer.exitNodeOption) {
-        badges += PeerBadge(stringResource(R.string.tailscale_exit_node), Color(0xFF2196F3))
+        badges += PeerBadge(stringResource(R.string.tailscale_exit_node), VantisBlue)
     }
     when {
         peer.expired -> {
@@ -635,7 +639,7 @@ private fun PeerBadgeView(badge: PeerBadge) {
     Text(
         text = badge.text,
         style = MaterialTheme.typography.labelSmall,
-        color = Color.White,
+        color = VantisText,
         maxLines = 1,
         modifier = Modifier
             .clip(RoundedCornerShape(50))
