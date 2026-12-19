@@ -1,6 +1,5 @@
 package io.nekohasekai.sfa.bg;
 
-import android.os.ParcelFileDescriptor;
 import io.nekohasekai.sfa.bg.IAutoRedirectHandler;
 import io.nekohasekai.sfa.bg.IAutoRedirectSession;
 import io.nekohasekai.sfa.bg.IBridgeSession;
@@ -13,7 +12,6 @@ interface IRootService {
 
     ParceledListSlice getInstalledPackages(int flags, int userId) = 1;
 
-    void installPackage(in ParcelFileDescriptor apk, long size, int userId) = 2;
 
     String exportDebugInfo(String outputPath) = 3;
 
