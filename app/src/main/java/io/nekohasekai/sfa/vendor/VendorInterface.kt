@@ -3,11 +3,10 @@ package io.nekohasekai.sfa.vendor
 import android.app.Activity
 import androidx.camera.core.ImageAnalysis
 import io.nekohasekai.sfa.compose.screen.qrscan.QRCodeCropArea
-import io.nekohasekai.sfa.update.UpdateInfo
 import io.nekohasekai.sfa.update.UpdateSource
 
 interface VendorInterface {
-    fun checkUpdate(activity: Activity, byUser: Boolean)
+    fun checkUpdate(activity: Activity, byUser: Boolean) {}
 
     fun createQRCodeAnalyzer(
         onSuccess: (String) -> Unit,
@@ -21,7 +20,6 @@ interface VendorInterface {
 
     val updateSources: List<UpdateSource> get() = listOf(UpdateSource.GITHUB)
 
-    fun checkUpdateAsync(): UpdateInfo? = null
 
     fun scheduleAutoUpdate() {}
 
