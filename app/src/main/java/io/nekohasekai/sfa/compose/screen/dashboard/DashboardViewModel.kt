@@ -42,7 +42,6 @@ enum class CardGroup(val pairGroup: CardPairGroup? = null) {
     DownloadTraffic(CardPairGroup.Traffic),
     Debug(CardPairGroup.Statistics),
     Connections(CardPairGroup.Statistics),
-    SystemProxy,
     Profiles,
 }
 
@@ -85,10 +84,6 @@ data class DashboardUiState(
     val clashModeVisible: Boolean = false,
     val clashModes: List<String> = emptyList(),
     val selectedClashMode: String = "",
-    // System Proxy
-    val systemProxyVisible: Boolean = false,
-    val systemProxyEnabled: Boolean = false,
-    val systemProxySwitching: Boolean = false,
     // Card visibility settings
     val visibleCards: Set<CardGroup> =
         setOf(
@@ -97,7 +92,6 @@ data class DashboardUiState(
             CardGroup.DownloadTraffic,
             CardGroup.Debug,
             CardGroup.Connections,
-            CardGroup.SystemProxy,
             CardGroup.Profiles,
         ),
     val cardOrder: List<CardGroup> =
@@ -106,7 +100,6 @@ data class DashboardUiState(
             CardGroup.DownloadTraffic,
             CardGroup.Debug,
             CardGroup.Connections,
-            CardGroup.SystemProxy,
             CardGroup.ClashMode,
             CardGroup.Profiles,
         ),
@@ -464,7 +457,6 @@ class DashboardViewModel :
                 if (isRemote) {
                     return
                 }
-                reloadSystemProxyStatus()
                 reloadStartedAt()
             }
 
@@ -479,7 +471,6 @@ class DashboardViewModel :
                         connectionsCount = 0,
                         serviceStartTime = null,
                         clashModeVisible = false,
-                        systemProxyVisible = false,
                         trafficVisible = false,
                         memory = "",
                         goroutines = "",
@@ -513,48 +504,6 @@ class DashboardViewModel :
         }
     }
 
-    private fun reloadSystemProxyStatus() {
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                val status = checkNotNull(newStandaloneCommandClient()).use { it.getSystemProxyStatus() }
-                withContext(Dispatchers.Main) {
-                    updateState {
-                        copy(
-                            systemProxyVisible = status.available,
-                            systemProxyEnabled = status.enabled,
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore errors
-            }
-        }
-    }
-
-    fun toggleSystemProxy(enabled: Boolean) {
-        if (currentState.systemProxySwitching) return
-
-        viewModelScope.launch(Dispatchers.IO) {
-            try {
-                updateState { copy(systemProxySwitching = true) }
-                Settings.systemProxyEnabled = enabled
-                checkNotNull(newStandaloneCommandClient()).use { it.setSystemProxyEnabled(enabled) }
-                delay(1000L)
-                withContext(Dispatchers.Main) {
-                    updateState {
-                        copy(
-                            systemProxyEnabled = enabled,
-                            systemProxySwitching = false,
-                        )
-                    }
-                }
-            } catch (e: Exception) {
-                sendError(e)
-                updateState { copy(systemProxySwitching = false) }
-            }
-        }
-    }
-
     fun selectClashMode(mode: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -578,7 +527,6 @@ class DashboardViewModel :
             // Returning from remote control skipped the local reloads that
             // normally run when the service starts.
             if (RemoteControlManager.remoteServer.value == null && _serviceStatus.value == Status.Started) {
-                reloadSystemProxyStatus()
                 reloadStartedAt()
             }
         }
@@ -717,7 +665,6 @@ class DashboardViewModel :
         CardGroup.DownloadTraffic,
         CardGroup.Debug,
         CardGroup.Connections,
-        CardGroup.SystemProxy,
         CardGroup.ClashMode,
         CardGroup.Profiles,
     )
