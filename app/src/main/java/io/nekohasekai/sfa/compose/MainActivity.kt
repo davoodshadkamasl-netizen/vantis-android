@@ -127,11 +127,7 @@ import io.nekohasekai.sfa.compose.screen.dashboard.DashboardViewModel
 import io.nekohasekai.sfa.compose.screen.dashboard.GroupsCard
 import io.nekohasekai.sfa.compose.screen.dashboard.groups.GroupsViewModel
 import io.nekohasekai.sfa.compose.screen.log.LogViewModel
-import io.nekohasekai.sfa.compose.screen.tools.TaildropSendManager
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleSSHSharedViewModel
-import io.nekohasekai.sfa.compose.screen.tools.TailscaleStatusViewModel
 import io.nekohasekai.sfa.compose.screen.tools.VPNStatusViewModel
-import io.nekohasekai.sfa.compose.screen.usbip.USBIPStatusViewModel
 import io.nekohasekai.sfa.compose.theme.Theme
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.LocalTopBarController
@@ -270,16 +266,6 @@ class MainActivity :
             pendingNavigationRoute.value = "settings/privilege"
         }
         val uri = intent.data ?: return
-        if (uri.scheme == "sing-box") {
-            val target = if (uri.isOpaque) Uri.parse("sing-box://" + uri.schemeSpecificPart) else uri
-            if (target.host == "taildrop") {
-                val endpointTag = target.getQueryParameter("endpoint")
-                if (!endpointTag.isNullOrEmpty()) {
-                    pendingNavigationRoute.value = "tools/tailscale/${Uri.encode(endpointTag)}/taildrop"
-                }
-                return
-            }
-        }
         if (intent.action == Action.OPEN_URL) {
             launchCustomTab(uri.toString())
             return
@@ -801,13 +787,11 @@ class MainActivity :
         }
 
         val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true
-        val isToolsSubScreen = currentRoute?.startsWith("tools/") == true
         val isConnectionsDetail = currentRoute?.startsWith("connections/detail") == true
         val isProfileRoute = currentRoute?.startsWith("profile/") == true
         val currentRootRoute =
             when {
                 isSettingsSubScreen -> Screen.Settings.route
-                isToolsSubScreen -> Screen.Tools.route
                 currentRoute?.startsWith(Screen.Connections.route) == true -> Screen.Connections.route
                 currentRoute?.startsWith(Screen.Log.route) == true -> Screen.Log.route
                 isProfileRoute -> Screen.Dashboard.route
@@ -817,7 +801,6 @@ class MainActivity :
         val isGroupsRoute = currentRootRoute == Screen.Groups.route
         val isLogRoute = currentRootRoute == Screen.Log.route
 
-        val isSubScreen = isSettingsSubScreen || isToolsSubScreen || isConnectionsDetail || isProfileRoute
         // Get LogViewModel instance if we're on the Log screen
         val logViewModel: LogViewModel? =
             if (isLogRoute) {
@@ -847,33 +830,6 @@ class MainActivity :
                 null
             }
 
-        val tailscaleSSHSharedViewModel: TailscaleSSHSharedViewModel = viewModel()
-
-        val isToolsRoute = currentRootRoute == Screen.Tools.route
-
-        val tailscaleStatusViewModel: TailscaleStatusViewModel = viewModel()
-        val tailscaleState by tailscaleStatusViewModel.uiState.collectAsState()
-        val taildropUnreadCount = tailscaleState.endpoints.sumOf { it.unreadFileCount }
-        val taildropSendSessions by TaildropSendManager.sessions.collectAsState()
-        val taildropFailedCount = taildropSendSessions.count { it.errorMessage != null }
-
-        val usbIPStatusViewModel: USBIPStatusViewModel? = if (isToolsRoute) viewModel() else null
-        val vpnStatusViewModel: VPNStatusViewModel? = if (isToolsRoute) viewModel() else null
-
-        if (isRemote || currentServiceStatus == Status.Started) {
-            DisposableEffect(remoteServer?.id) {
-                tailscaleStatusViewModel.subscribe()
-                onDispose { tailscaleStatusViewModel.cancel() }
-            }
-            DisposableEffect(remoteServer?.id, usbIPStatusViewModel, vpnStatusViewModel) {
-                usbIPStatusViewModel?.subscribe()
-                vpnStatusViewModel?.subscribe()
-                onDispose {
-                    usbIPStatusViewModel?.cancel()
-                    vpnStatusViewModel?.cancel()
-                }
-            }
-        }
         val connectionsAvailable = if (isRemote) remoteConnected else currentServiceStatus == Status.Started
         val showGroupsInNav = dashboardUiState.hasGroups
 
@@ -887,7 +843,6 @@ class MainActivity :
                     add(Screen.Connections)
                 }
                 add(Screen.Log)
-                add(Screen.Tools)
                 add(Screen.Settings)
             }
 
@@ -895,7 +850,6 @@ class MainActivity :
             buildSet {
                 add(Screen.Dashboard.route)
                 add(Screen.Log.route)
-                add(Screen.Tools.route)
                 add(Screen.Settings.route)
                 if (useNavigationRail && showGroupsInNav) {
                     add(Screen.Groups.route)
@@ -990,10 +944,6 @@ class MainActivity :
                         logViewModel = logViewModel,
                         groupsViewModel = groupsViewModel,
                         connectionsViewModel = connectionsViewModel,
-                        tailscaleStatusViewModel = tailscaleStatusViewModel,
-                        tailscaleSSHSharedViewModel = tailscaleSSHSharedViewModel,
-                        usbIPStatusViewModel = usbIPStatusViewModel,
-                        vpnStatusViewModel = vpnStatusViewModel,
                         modifier = Modifier.fillMaxSize(),
                     )
                     if (!useNavigationRail) {
@@ -1175,10 +1125,6 @@ class MainActivity :
         val crashReportUnreadCount by CrashReportManager.unreadCount.collectAsState()
         val oomReportUnreadCount by OOMReportManager.unreadCount.collectAsState()
         val powerReportUnreadCount by PowerReportManager.unreadCount.collectAsState()
-        // The crash/OOM report entries are hidden in remote control mode.
-        val toolsUnreadCount =
-            (if (isRemote) 0 else crashReportUnreadCount + oomReportUnreadCount + powerReportUnreadCount) + taildropUnreadCount
-
         LaunchedEffect(Unit) {
             withContext(Dispatchers.IO) {
                 CrashReportManager.refresh()
@@ -1202,14 +1148,6 @@ class MainActivity :
                                     icon = {
                                         if (screen == Screen.Settings && hasUpdate) {
                                             BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
-                                                Icon(screen.icon, contentDescription = null)
-                                            }
-                                        } else if (screen == Screen.Tools && taildropFailedCount > 0) {
-                                            BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) { Text("!") } }) {
-                                                Icon(screen.icon, contentDescription = null)
-                                            }
-                                        } else if (screen == Screen.Tools && toolsUnreadCount > 0) {
-                                            BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) { Text("$toolsUnreadCount") } }) {
                                                 Icon(screen.icon, contentDescription = null)
                                             }
                                         } else {
@@ -1259,14 +1197,6 @@ class MainActivity :
                                         icon = {
                                             if (screen == Screen.Settings && hasUpdate) {
                                                 BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.primary) }) {
-                                                    Icon(screen.icon, contentDescription = null)
-                                                }
-                                            } else if (screen == Screen.Tools && taildropFailedCount > 0) {
-                                                BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) { Text("!") } }) {
-                                                    Icon(screen.icon, contentDescription = null)
-                                                }
-                                            } else if (screen == Screen.Tools && toolsUnreadCount > 0) {
-                                                BadgedBox(badge = { Badge(containerColor = MaterialTheme.colorScheme.error) { Text("$toolsUnreadCount") } }) {
                                                     Icon(screen.icon, contentDescription = null)
                                                 }
                                             } else {
