@@ -200,5 +200,5 @@ private fun stateColor(state: String): Color = when (state) {
     "connected" -> LocalStatusColors.current.good
     "connecting" -> LocalStatusColors.current.medium
     "auth-pending", "error" -> LocalStatusColors.current.bad
-    else -> Color.Gray
+    else -> VantisSecondaryText
 }
