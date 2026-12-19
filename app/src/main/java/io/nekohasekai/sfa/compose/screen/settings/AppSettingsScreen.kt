@@ -153,7 +153,6 @@ fun AppSettingsScreen(
     var currentTrack by remember { mutableStateOf(Settings.updateTrack) }
     var showGitHubTokenDialog by remember { mutableStateOf(false) }
     var githubToken by remember { mutableStateOf(Settings.githubToken) }
-    var checkUpdateEnabled by remember { mutableStateOf(Settings.checkUpdateEnabled) }
     var showErrorDialog by remember { mutableStateOf<String?>(null) }
 
     var silentInstallEnabled by remember { mutableStateOf(Settings.silentInstallEnabled) }
@@ -990,38 +989,6 @@ fun AppSettingsScreen(
                     )
                 }
 
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.check_update_automatic),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Autorenew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = checkUpdateEnabled,
-                            onCheckedChange = { checked ->
-                                checkUpdateEnabled = checked
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.checkUpdateEnabled = checked
-                                }
-                            },
-                        )
-                    },
-                    modifier = updateItemModifier(),
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
                 if (Vendor.hasCustomUpdate) {
                     ListItem(
                         headlineContent = {
@@ -1248,121 +1215,7 @@ fun AppSettingsScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Action Section
-        Text(
-            text = stringResource(R.string.action),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 8.dp),
-        )
 
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            Column {
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.check_update),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Refresh,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        if (isChecking) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                            )
-                        }
-                    },
-                    modifier =
-                    Modifier
-                        .clip(
-                            if (hasUpdate) {
-                                RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
-                            } else {
-                                RoundedCornerShape(12.dp)
-                            },
-                        )
-                        .clickable(enabled = !isChecking) {
-                            scope.launch {
-                                UpdateState.isChecking.value = true
-                                withContext(Dispatchers.IO) {
-                                    try {
-                                        val result = Vendor.checkUpdateAsync()
-                                        UpdateState.setUpdate(result)
-                                        if (result == null) {
-                                            showErrorDialog = context.getString(R.string.no_updates_available)
-                                        } else {
-                                            showUpdateAvailableDialog = true
-                                        }
-                                    } catch (_: UpdateCheckException.TrackNotSupported) {
-                                        UpdateState.setUpdate(null)
-                                        showErrorDialog = context.getString(R.string.update_track_not_supported)
-                                    } catch (e: Exception) {
-                                        Log.e("AppSettingsScreen", "checkUpdateAsync failed", e)
-                                        UpdateState.setUpdate(null)
-                                        showErrorDialog = e.message
-                                    }
-                                }
-                                UpdateState.isChecking.value = false
-                            }
-                        },
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
-
-                if (hasUpdate && updateInfo != null) {
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.update),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                updateInfo!!.versionName,
-                                style = MaterialTheme.typography.bodyMedium,
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Download,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
-                        },
-                        modifier =
-                        Modifier
-                            .clip(RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp))
-                            .clickable {
-                                showUpdateAvailableDialog = true
-                            },
-                        colors =
-                        ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-                }
-            }
-        }
     }
 }
 
