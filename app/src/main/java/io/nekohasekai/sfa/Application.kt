@@ -12,6 +12,7 @@ import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.PowerManager
 import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.getSystemService
 import io.nekohasekai.libbox.SetupOptions
 import io.nekohasekai.libbox.setup
@@ -51,6 +52,7 @@ class Application : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         AppLifecycleObserver.register(this)
 
         AppLanguage.applyCoreLocale(this)

@@ -9,7 +9,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,7 +63,6 @@ import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.mimeTypes
 import androidx.compose.ui.draganddrop.toAndroidDragEvent
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -76,6 +74,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
 import io.nekohasekai.libbox.formatFQDN
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.theme.VantisBrightGreen
+import io.nekohasekai.sfa.compose.theme.VantisSecondaryText
 import io.nekohasekai.sfa.compose.LineChart
 import io.nekohasekai.sfa.compose.base.GlobalEventBus
 import io.nekohasekai.sfa.compose.base.UiEvent
@@ -129,7 +129,7 @@ fun TailscalePeerScreen(
                                     .size(6.dp)
                                     .clip(CircleShape)
                                     .background(
-                                        if (peer?.online == true) Color(0xFF4CAF50) else Color.Gray,
+                                        if (peer?.online == true) VantisBrightGreen else VantisSecondaryText,
                                     ),
                             )
                             Text(
@@ -344,15 +344,11 @@ fun TailscalePeerScreen(
                         }
                     },
                     shape = RoundedCornerShape(12.dp),
-                    color = if (isSystemInDarkTheme()) {
-                        lerp(
-                            MaterialTheme.colorScheme.surfaceContainerHighest,
-                            MaterialTheme.colorScheme.surfaceContainerHigh,
-                            0.5f,
-                        )
-                    } else {
-                        MaterialTheme.colorScheme.surfaceDim
-                    },
+                    color = lerp(
+                        MaterialTheme.colorScheme.surfaceContainerHighest,
+                        MaterialTheme.colorScheme.surfaceContainerHigh,
+                        0.5f,
+                    ),
                     modifier = Modifier.size(width = 44.dp, height = 32.dp),
                 ) {
                     Box(contentAlignment = Alignment.Center) {

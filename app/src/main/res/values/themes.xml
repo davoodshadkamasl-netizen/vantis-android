@@ -4,10 +4,18 @@
     <style name="AppTheme" parent="AppTheme.Base" />
 
     <style name="AppTheme.Base" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/seed</item>
+        <item name="colorSecondary">@color/seed</item>
+        <item name="colorAccent">@color/seed</item>
+        <item name="android:colorAccent">@color/seed</item>
         <item name="bottomSheetDialogTheme">@style/BottomSheetDialogTheme</item>
     </style>
 
     <style name="AppTheme.Translucent" parent="Theme.Material3.Dark.Dialog.Alert">
+        <item name="colorPrimary">@color/seed</item>
+        <item name="colorSecondary">@color/seed</item>
+        <item name="colorAccent">@color/seed</item>
+        <item name="android:colorAccent">@color/seed</item>
         <item name="android:background">@android:color/transparent</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
@@ -25,6 +33,10 @@
     </style>
 
     <style name="BottomSheetDialogTheme" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="colorPrimary">@color/seed</item>
+        <item name="colorSecondary">@color/seed</item>
+        <item name="colorAccent">@color/seed</item>
+        <item name="android:colorAccent">@color/seed</item>
         <item name="android:navigationBarColor">?attr/colorSurfaceContainerLow</item>
     </style>
 </resources>

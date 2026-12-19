@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -53,6 +52,8 @@ import io.nekohasekai.libbox.USBDeviceStateAttached
 import io.nekohasekai.libbox.USBDeviceStateIdle
 import io.nekohasekai.libbox.USBDeviceStateUnavailable
 import io.nekohasekai.sfa.R
+import io.nekohasekai.sfa.compose.theme.VantisBrightGreen
+import io.nekohasekai.sfa.compose.theme.VantisSecondaryText
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.usbip.ProvidedDevice
@@ -309,10 +310,10 @@ private fun stateInfo(row: UsbDeviceRow): Pair<String, Tone> {
 
 @Composable
 private fun toneColor(tone: Tone): Color = when (tone) {
-    Tone.GOOD -> Color(0xFF4CAF50)
+    Tone.GOOD -> VantisBrightGreen
     Tone.MEDIUM -> MaterialTheme.colorScheme.primary
     Tone.BAD -> MaterialTheme.colorScheme.error
-    Tone.NEUTRAL -> Color.Gray
+    Tone.NEUTRAL -> VantisSecondaryText
 }
 
 private fun mergeRows(server: UsbipServerData, provided: List<ProvidedDevice>): List<UsbDeviceRow> {

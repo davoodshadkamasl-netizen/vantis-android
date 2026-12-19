@@ -1,15 +1,15 @@
 <resources>
     <color name="seed">#32abfb</color>
-    <color name="surface_80">#CC1C1B1F</color>
+    <color name="surface_80">#CC151D49</color>
 
-    <color name="blue_grey_600">#546e7a</color>
+    <color name="blue_grey_600">#A6C0FA</color>
 
-    <color name="log_red">#ff2158</color>
-    <color name="log_green">#2ecc71</color>
-    <color name="log_yellow">#e5e500</color>
-    <color name="log_blue">#3498db</color>
-    <color name="log_purple">#e500e5</color>
-    <color name="log_red_light">#e91e63</color>
-    <color name="log_blue_light">#00a6b2</color>
-    <color name="log_white">#ececec</color>
+    <color name="log_red">#3D1D74</color>
+    <color name="log_green">#65EE90</color>
+    <color name="log_yellow">#A6C0FA</color>
+    <color name="log_blue">#32ABFB</color>
+    <color name="log_purple">#3D1D74</color>
+    <color name="log_red_light">#3D1D74</color>
+    <color name="log_blue_light">#32ABFB</color>
+    <color name="log_white">#DDEAF7</color>
 </resources>

@@ -43,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,6 +60,8 @@ import io.nekohasekai.sfa.compose.screen.tools.TailscaleEndpointData
 import io.nekohasekai.sfa.compose.screen.tools.TailscalePeerData
 import io.nekohasekai.sfa.compose.screen.tools.TailscaleStatusViewModel
 import io.nekohasekai.sfa.compose.theme.Theme
+import io.nekohasekai.sfa.compose.theme.VantisBrightGreen
+import io.nekohasekai.sfa.compose.theme.VantisSecondaryText
 import io.nekohasekai.sfa.constant.Alert
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Settings
@@ -379,7 +380,7 @@ class ShareActivity :
                         modifier = Modifier
                             .size(8.dp)
                             .clip(CircleShape)
-                            .background(if (peer.online) Color(0xFF4CAF50) else Color.Gray),
+                            .background(if (peer.online) VantisBrightGreen else VantisSecondaryText),
                     )
                     Text(
                         peer.displayName,

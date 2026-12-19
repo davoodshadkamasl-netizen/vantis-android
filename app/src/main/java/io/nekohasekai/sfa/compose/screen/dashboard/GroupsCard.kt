@@ -6,7 +6,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -76,6 +75,7 @@ import io.nekohasekai.sfa.compose.model.Group
 import io.nekohasekai.sfa.compose.model.GroupItem
 import io.nekohasekai.sfa.compose.screen.dashboard.groups.GroupsUiState
 import io.nekohasekai.sfa.compose.screen.dashboard.groups.GroupsViewModel
+import io.nekohasekai.sfa.compose.theme.VantisText
 import io.nekohasekai.sfa.compose.theme.LocalStatusColors
 import io.nekohasekai.sfa.compose.theme.StatusColors
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
@@ -336,7 +336,7 @@ private data class UrlTestPalette(
 @Composable
 private fun rememberUrlTestPalette(): UrlTestPalette {
     val status = LocalStatusColors.current
-    val neutral = MaterialTheme.colorScheme.onSurface.copy(alpha = if (isSystemInDarkTheme()) 0.09f else 0.07f)
+    val neutral = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.09f)
     return remember(status, neutral) { UrlTestPalette(status, neutral) }
 }
 
@@ -487,7 +487,7 @@ private fun GroupDotsGrid(
                     )
                     if (item.tag == group.selected) {
                         drawCircle(
-                            color = Color.White,
+                            color = VantisText,
                             radius = selectedDotRadius,
                             center = Offset(x + dotSizePx / 2, y + dotSizePx / 2),
                         )
