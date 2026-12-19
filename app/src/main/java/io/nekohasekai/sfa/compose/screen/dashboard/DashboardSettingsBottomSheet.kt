@@ -32,7 +32,6 @@ import androidx.compose.material.icons.outlined.Cable
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Route
-import androidx.compose.material.icons.outlined.SettingsEthernet
 import androidx.compose.material.icons.outlined.Upload
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -162,7 +161,6 @@ fun DashboardSettingsBottomSheet(
                                 CardGroup.DownloadTraffic,
                                 CardGroup.Debug,
                                 CardGroup.Connections,
-                                CardGroup.SystemProxy,
                                 CardGroup.ClashMode,
                                 CardGroup.Profiles,
                             )
@@ -173,7 +171,6 @@ fun DashboardSettingsBottomSheet(
                                 CardGroup.DownloadTraffic,
                                 CardGroup.Debug,
                                 CardGroup.Connections,
-                                CardGroup.SystemProxy,
                                 CardGroup.Profiles,
                             )
                         reorderedList = defaultOrder
@@ -386,7 +383,6 @@ fun DashboardItemCard(
                     CardGroup.UploadTraffic -> Icons.Outlined.Upload
                     CardGroup.DownloadTraffic -> Icons.Outlined.Download
                     CardGroup.ClashMode -> Icons.Outlined.Route
-                    CardGroup.SystemProxy -> Icons.Outlined.SettingsEthernet
                     CardGroup.Profiles -> Icons.Outlined.Person
                 },
                 contentDescription = null,
@@ -417,7 +413,6 @@ fun DashboardItemCard(
                         CardGroup.UploadTraffic -> stringResource(R.string.upload)
                         CardGroup.DownloadTraffic -> stringResource(R.string.download)
                         CardGroup.ClashMode -> stringResource(R.string.clash_mode)
-                        CardGroup.SystemProxy -> stringResource(R.string.system_proxy)
                         CardGroup.Profiles -> stringResource(R.string.title_configuration)
                     },
                     style = MaterialTheme.typography.titleMedium,

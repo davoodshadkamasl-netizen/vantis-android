@@ -78,7 +78,6 @@
     <string name="connections_out">Outbound</string>
     <string name="clash_mode">Clash Mode</string>
     <string name="mode">Mode</string>
-    <string name="system_proxy">System Proxy</string>
     <string name="url_test">Test</string>
     <string name="drag_handle_to_reorder">Drag handle to reorder items</string>
     <string name="drag_to_reorder">Drag to reorder</string>
@@ -218,7 +217,6 @@
     <string name="android_documentation">Android Documentation</string>
     <string name="auto_redirect">Auto Redirect</string>
     <string name="auto_redirect_description">ROOT permission required</string>
-    <string name="system_http_proxy">System HTTP Proxy</string>
     <string name="update_settings">Update Settings</string>
 
     <!-- Per-App Proxy -->

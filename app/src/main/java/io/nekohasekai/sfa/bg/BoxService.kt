@@ -268,14 +268,11 @@ class BoxService(private val service: Service, private val platformInterface: Pl
         return OverrideOptions(Settings.autoRedirect, includePackage, excludePackage)
     }
 
-    override fun getSystemProxyStatus(): SystemProxyStatus = if (service is VPNService) {
-        SystemProxyStatus(service.systemProxyAvailable, service.systemProxyEnabled)
-    } else {
+    override fun getSystemProxyStatus(): SystemProxyStatus =
         SystemProxyStatus(available = false, enabled = false)
-    }
 
     override fun setSystemProxyEnabled(enabled: Boolean) {
-        serviceReload()
+        // System HTTP proxy support is disabled in this application.
     }
 
     @RequiresApi(Build.VERSION_CODES.M)

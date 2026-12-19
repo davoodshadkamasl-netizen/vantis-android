@@ -13,7 +13,6 @@ fun DashboardCardRenderer(
     uiState: DashboardUiState,
     serviceStatus: Status = Status.Stopped,
     onClashModeSelected: (String) -> Unit,
-    onSystemProxyToggle: (Boolean) -> Unit,
     // Profile card specific props
     profiles: List<Profile> = emptyList(),
     selectedProfileId: Long = -1L,
@@ -86,17 +85,6 @@ fun DashboardCardRenderer(
                 ConnectionsCard(
                     connectionsIn = uiState.connectionsIn,
                     connectionsOut = uiState.connectionsOut,
-                    modifier = modifier,
-                )
-            }
-        }
-
-        CardGroup.SystemProxy -> {
-            if (uiState.systemProxyVisible) {
-                SystemProxyCard(
-                    enabled = uiState.systemProxyEnabled,
-                    isSwitching = uiState.systemProxySwitching,
-                    onToggle = onSystemProxyToggle,
                     modifier = modifier,
                 )
             }
