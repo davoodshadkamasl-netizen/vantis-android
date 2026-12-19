@@ -811,7 +811,6 @@ fun AppSettingsScreen(
                         if (isFDroid) {
                             count += 1
                         }
-                        count += 1
                         if (Vendor.hasCustomUpdate) {
                             count += 1
                             if (silentInstallEnabled) {
