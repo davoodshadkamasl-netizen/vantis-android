@@ -36,7 +36,6 @@ import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.Autorenew
 import androidx.compose.material.icons.outlined.DeleteForever
 import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material.icons.outlined.Download
@@ -152,7 +151,6 @@ fun AppSettingsScreen(
     var currentTrack by remember { mutableStateOf(Settings.updateTrack) }
     var showGitHubTokenDialog by remember { mutableStateOf(false) }
     var githubToken by remember { mutableStateOf(Settings.githubToken) }
-    var checkUpdateEnabled by remember { mutableStateOf(Settings.checkUpdateEnabled) }
     var showErrorDialog by remember { mutableStateOf<String?>(null) }
 
     var silentInstallEnabled by remember { mutableStateOf(Settings.silentInstallEnabled) }
@@ -944,38 +942,6 @@ fun AppSettingsScreen(
                         ),
                     )
                 }
-
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.check_update_automatic),
-                            style = MaterialTheme.typography.bodyLarge,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            imageVector = Icons.Outlined.Autorenew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    trailingContent = {
-                        Switch(
-                            checked = checkUpdateEnabled,
-                            onCheckedChange = { checked ->
-                                checkUpdateEnabled = checked
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.checkUpdateEnabled = checked
-                                }
-                            },
-                        )
-                    },
-                    modifier = updateItemModifier(),
-                    colors =
-                    ListItemDefaults.colors(
-                        containerColor = Color.Transparent,
-                    ),
-                )
 
                 if (Vendor.hasCustomUpdate) {
                     ListItem(

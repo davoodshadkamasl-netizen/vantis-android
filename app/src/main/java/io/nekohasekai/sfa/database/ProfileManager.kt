@@ -2,7 +2,6 @@ package io.nekohasekai.sfa.database
 
 import androidx.room.Room
 import io.nekohasekai.sfa.Application
-import io.nekohasekai.sfa.bg.UpdateProfileWork
 import io.nekohasekai.sfa.constant.Path
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -86,7 +85,6 @@ object ProfileManager {
     suspend fun list(): List<Profile> = instance.profileDao().list()
 
     private suspend fun onProfilesChanged() {
-        UpdateProfileWork.reconfigureUpdater()
         for (callback in callbacks.toList()) {
             callback()
         }
