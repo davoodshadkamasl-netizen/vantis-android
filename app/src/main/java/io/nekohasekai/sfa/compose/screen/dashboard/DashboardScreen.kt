@@ -139,7 +139,7 @@ fun DashboardScreen(
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Box(
-        modifier = Modifier.fillMaxSize().background(Color.Red),
+        modifier = Modifier.fillMaxSize(),
     ) {
         val bottomPadding = when {
             showStartFab -> 88.dp
@@ -260,15 +260,6 @@ fun DashboardScreen(
                 }
             }
         }
-        Text(
-            text = "VANTIS BUILD PROOF - OTHER DEBUG",
-            color = Color.White,
-            modifier = Modifier
-                .align(Alignment.TopCenter)
-                .padding(top = 8.dp)
-                .background(Color.Black)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        )
     }
 }
 
