@@ -510,34 +510,7 @@ fun NewProfileScreen(
                             },
                         )
 
-                        HorizontalDivider()
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                        ) {
-                            Text(
-                                text = stringResource(R.string.profile_auto_update),
-                                style = MaterialTheme.typography.bodyLarge,
-                            )
-                            Switch(
-                                checked = uiState.autoUpdate,
-                                onCheckedChange = viewModel::updateAutoUpdate,
-                            )
-                        }
-
-                        AnimatedVisibility(visible = uiState.autoUpdate) {
-                            OutlinedTextField(
-                                value = uiState.autoUpdateInterval.toString(),
-                                onValueChange = viewModel::updateAutoUpdateInterval,
-                                label = { Text(stringResource(R.string.profile_auto_update_interval)) },
-                                supportingText = { Text(stringResource(R.string.profile_auto_update_interval_minimum_hint)) },
-                                modifier = Modifier.fillMaxWidth(),
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            )
-                        }
                     }
                 }
             }
