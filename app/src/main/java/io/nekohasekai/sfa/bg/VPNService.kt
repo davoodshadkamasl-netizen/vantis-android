@@ -3,7 +3,6 @@ package io.nekohasekai.sfa.bg
 import android.content.Intent
 import android.content.pm.PackageManager.NameNotFoundException
 import android.net.IpPrefix
-import android.net.ProxyInfo
 import android.net.VpnService
 import android.os.Build
 import android.os.IBinder
@@ -53,9 +52,6 @@ class VPNService :
     override fun autoDetectInterfaceControl(fd: Int) {
         protect(fd)
     }
-
-    var systemProxyAvailable = false
-    var systemProxyEnabled = false
 
     override fun openTun(options: TunOptions): Int {
         if (prepare(this) != null) error("android: missing vpn permission")
@@ -143,23 +139,6 @@ class VPNService :
                     Log.e("VPNService", "addDisallowedApplication failed", e)
                 }
             }
-        }
-
-        if (options.httpProxyEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            systemProxyAvailable = true
-            systemProxyEnabled = Settings.systemProxyEnabled
-            if (systemProxyEnabled) {
-                builder.setHttpProxy(
-                    ProxyInfo.buildDirectProxy(
-                        options.httpProxyServer,
-                        options.httpProxyServerPort,
-                        options.httpProxyBypassDomain,
-                    ),
-                )
-            }
-        } else {
-            systemProxyAvailable = false
-            systemProxyEnabled = false
         }
 
         val pfd =
