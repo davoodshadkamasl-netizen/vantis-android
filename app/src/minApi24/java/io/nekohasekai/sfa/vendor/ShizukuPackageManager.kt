@@ -13,6 +13,7 @@ import rikka.shizuku.Shizuku
 object ShizukuPackageManager {
 
     private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
+    private const val SHIZUKU_PERMISSION_REQUEST_CODE = 1001
 
     private val _shizukuInstalled = MutableStateFlow(false)
     val shizukuInstalled: StateFlow<Boolean> = _shizukuInstalled
