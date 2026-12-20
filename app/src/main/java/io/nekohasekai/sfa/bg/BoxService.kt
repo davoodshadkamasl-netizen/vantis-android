@@ -94,7 +94,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             CoroutineExceptionHandler { _, error ->
                 warpEndpointScanRequested = false
                 Log.e(TAG, "Background operation failed: ${error.javaClass.simpleName}")
-                WarpEndpointScanner.fail("اسکن به‌دلیل خطای داخلی متوقف شد؛ endpoint قبلی حفظ شد.")
+                WarpEndpointScanner.fail("اسکن به‌دلیل خطای داخلی متوقف شد؛ وضعیت endpoint بررسی شود.")
             },
     )
 
