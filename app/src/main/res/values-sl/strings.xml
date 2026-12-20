@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Urejanje profila</string>
     <string name="title_edit_configuration">Urejanje konfiguracije</string>
     <string name="title_groups">Skupine</string>
-    <string name="title_debug">Odpravljanje napak</string>
     <string name="title_connections">Povezave</string>
     <string name="title_others">Drugo</string>
     <string name="title_scan_result">Rezultat skeniranja</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Nastavitve posodobitev</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Proxy za posamezne aplikacije</string>
-    <string name="per_app_proxy_mode">Način proxyja</string>
-    <string name="per_app_proxy_mode_include">Vključi</string>
-    <string name="per_app_proxy_mode_include_description">Prek VPN lahko gredo samo izbrane aplikacije</string>
-    <string name="per_app_proxy_mode_exclude">Izključi</string>
-    <string name="per_app_proxy_mode_exclude_description">Izbrane aplikacije bodo izključene iz VPN</string>
-    <string name="per_app_proxy_action_copy">Kopiraj</string>
-    <string name="per_app_proxy_action_copy_package_name">Ime paketa</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Razvrsti po</string>
-    <string name="per_app_proxy_sort_mode_name">Po imenu</string>
-    <string name="per_app_proxy_sort_mode_package_name">Po imenu paketa</string>
-    <string name="per_app_proxy_sort_mode_uid">Po UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Po času namestitve</string>
-    <string name="per_app_proxy_sort_mode_update_time">Po času posodobitve</string>
-    <string name="per_app_proxy_sort_mode_reverse">Obratni vrstni red</string>
-    <string name="per_app_proxy_filter">Filter</string>
-    <string name="per_app_proxy_hide_system_apps">Skrij sistemske aplikacije</string>
-    <string name="per_app_proxy_hide_offline_apps">Skrij aplikacije brez povezave</string>
-    <string name="per_app_proxy_hide_disabled_apps">Skrij onemogočene aplikacije</string>
-    <string name="per_app_proxy_select">Izberi</string>
-    <string name="per_app_proxy_select_all">Izberi vse</string>
-    <string name="per_app_proxy_select_none">Prekliči izbiro vseh</string>
-    <string name="per_app_proxy_backup">Varnostna kopija</string>
-    <string name="per_app_proxy_import">Uvozi iz odložišča</string>
-    <string name="per_app_proxy_export">Izvozi v odložišče</string>
-    <string name="per_app_proxy_scan">Skeniraj</string>
-    <string name="per_app_proxy_scan_china_apps">Kitajske aplikacije</string>
-    <string name="per_app_proxy_manage">Upravljaj</string>
     <string name="content_description_app_icon">Ikona aplikacije</string>
-    <string name="per_app_proxy_managed_mode">Upravljani način</string>
-    <string name="per_app_proxy_managed_mode_description">Samodejno izključi kitajske aplikacije</string>
-    <string name="per_app_proxy_package_query_mode">Način</string>
-    <string name="per_app_proxy_shizuku_required">Pri namestitvi iz Trgovine Play proxy za posamezne aplikacije zahteva Shizuku. Google Play nam ne dovoli uporabe dovoljenja QUERY_ALL_PACKAGES (drugim podobnim aplikacijam pa tega ne prepoveduje), ki je potrebno za prikaz seznama aplikacij.</string>
-    <string name="per_app_proxy_root_required">Pri namestitvi iz Trgovine Play proxy za posamezne aplikacije zahteva ROOT. Google Play nam ne dovoli uporabe dovoljenja QUERY_ALL_PACKAGES (drugim podobnim aplikacijam pa tega ne prepoveduje), ki je potrebno za prikaz seznama aplikacij.</string>
     <string name="privileged_access_required">Za celoten seznam aplikacij je potreben dostop root ali Shizuku</string>
 
     <!-- Permissions -->

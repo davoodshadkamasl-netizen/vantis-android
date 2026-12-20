@@ -56,7 +56,6 @@
     <string name="title_edit_profile">ప్రొఫైల్‌ను ఎడిట్ చేయండి</string>
     <string name="title_edit_configuration">కాన్ఫిగరేషన్‌ను ఎడిట్ చేయండి</string>
     <string name="title_groups">గ్రూప్‌లు</string>
-    <string name="title_debug">డీబగ్</string>
     <string name="title_connections">కనెక్షన్‌లు</string>
     <string name="title_others">ఇతరాలు</string>
     <string name="title_scan_result">స్కాన్ ఫలితం</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">అప్‌డేట్ సెట్టింగ్స్</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">యాప్ వారీ ప్రాక్సీ</string>
-    <string name="per_app_proxy_mode">ప్రాక్సీ మోడ్</string>
-    <string name="per_app_proxy_mode_include">చేర్చండి</string>
-    <string name="per_app_proxy_mode_include_description">ఎంచుకున్న యాప్‌లు మాత్రమే VPN ద్వారా వెళ్లడానికి అనుమతించబడతాయి</string>
-    <string name="per_app_proxy_mode_exclude">మినహాయించండి</string>
-    <string name="per_app_proxy_mode_exclude_description">ఎంచుకున్న యాప్‌లు VPN నుండి మినహాయించబడతాయి</string>
-    <string name="per_app_proxy_action_copy">కాపీ</string>
-    <string name="per_app_proxy_action_copy_package_name">ప్యాకేజీ పేరు</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">దీని ప్రకారం క్రమీకరించండి</string>
-    <string name="per_app_proxy_sort_mode_name">పేరు ప్రకారం</string>
-    <string name="per_app_proxy_sort_mode_package_name">ప్యాకేజీ పేరు ప్రకారం</string>
-    <string name="per_app_proxy_sort_mode_uid">UID ప్రకారం</string>
-    <string name="per_app_proxy_sort_mode_install_time">ఇన్‌స్టాల్ సమయం ప్రకారం</string>
-    <string name="per_app_proxy_sort_mode_update_time">అప్‌డేట్ సమయం ప్రకారం</string>
-    <string name="per_app_proxy_sort_mode_reverse">రివర్స్</string>
-    <string name="per_app_proxy_filter">ఫిల్టర్</string>
-    <string name="per_app_proxy_hide_system_apps">సిస్టమ్ యాప్‌లను దాచండి</string>
-    <string name="per_app_proxy_hide_offline_apps">ఆఫ్‌లైన్ యాప్‌లను దాచండి</string>
-    <string name="per_app_proxy_hide_disabled_apps">డిసేబుల్ చేయబడిన యాప్‌లను దాచండి</string>
-    <string name="per_app_proxy_select">ఎంచుకోండి</string>
-    <string name="per_app_proxy_select_all">అన్నీ ఎంచుకోండి</string>
-    <string name="per_app_proxy_select_none">అన్నింటి ఎంపికను తీసివేయండి</string>
-    <string name="per_app_proxy_backup">బ్యాకప్</string>
-    <string name="per_app_proxy_import">క్లిప్‌బోర్డ్ నుండి ఇంపోర్ట్ చేయండి</string>
-    <string name="per_app_proxy_export">క్లిప్‌బోర్డ్‌కు ఎక్స్‌పోర్ట్ చేయండి</string>
-    <string name="per_app_proxy_scan">స్కాన్ చేయండి</string>
-    <string name="per_app_proxy_scan_china_apps">చైనా యాప్‌లు</string>
-    <string name="per_app_proxy_manage">నిర్వహించండి</string>
     <string name="content_description_app_icon">యాప్ ఐకాన్</string>
-    <string name="per_app_proxy_managed_mode">నిర్వహించబడే మోడ్</string>
-    <string name="per_app_proxy_managed_mode_description">చైనా యాప్‌లను ఆటోమేటిక్‌గా మినహాయించండి</string>
-    <string name="per_app_proxy_package_query_mode">మోడ్</string>
-    <string name="per_app_proxy_shizuku_required">Play Store నుండి ఇన్‌స్టాల్ చేసినప్పుడు, యాప్ వారీ ప్రాక్సీకి Shizuku అవసరం. యాప్‌ల జాబితాను చూపడానికి అవసరమైన QUERY_ALL_PACKAGES అనుమతిని ఉపయోగించడానికి Google Play మమ్మల్ని అనుమతించడం లేదు (ఇలాంటి ఇతర యాప్‌లను మాత్రం నిషేధించడం లేదు).</string>
-    <string name="per_app_proxy_root_required">Play Store నుండి ఇన్‌స్టాల్ చేసినప్పుడు, యాప్ వారీ ప్రాక్సీకి ROOT అవసరం. యాప్‌ల జాబితాను చూపడానికి అవసరమైన QUERY_ALL_PACKAGES అనుమతిని ఉపయోగించడానికి Google Play మమ్మల్ని అనుమతించడం లేదు (ఇలాంటి ఇతర యాప్‌లను మాత్రం నిషేధించడం లేదు).</string>
     <string name="privileged_access_required">పూర్తి యాప్ జాబితాను పొందడానికి Root లేదా Shizuku యాక్సెస్ అవసరం</string>
 
     <!-- Permissions -->

@@ -56,7 +56,6 @@
     <string name="title_edit_profile">প্রোফাইল এডিট করুন</string>
     <string name="title_edit_configuration">কনফিগারেশন এডিট করুন</string>
     <string name="title_groups">গ্রুপ</string>
-    <string name="title_debug">ডিবাগ</string>
     <string name="title_connections">কানেকশন</string>
     <string name="title_others">অন্যান্য</string>
     <string name="title_scan_result">স্ক্যানের ফলাফল</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">আপডেট সেটিংস</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">অ্যাপ অনুযায়ী প্রক্সি</string>
-    <string name="per_app_proxy_mode">প্রক্সি মোড</string>
-    <string name="per_app_proxy_mode_include">অন্তর্ভুক্ত করুন</string>
-    <string name="per_app_proxy_mode_include_description">শুধুমাত্র বাছাই করা অ্যাপগুলিকে VPN-এর মধ্য দিয়ে যাওয়ার অনুমতি দেওয়া হয়</string>
-    <string name="per_app_proxy_mode_exclude">বাদ দিন</string>
-    <string name="per_app_proxy_mode_exclude_description">বাছাই করা অ্যাপগুলিকে VPN থেকে বাদ দেওয়া হবে</string>
-    <string name="per_app_proxy_action_copy">কপি করুন</string>
-    <string name="per_app_proxy_action_copy_package_name">প্যাকেজের নাম</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">যে অনুযায়ী সাজাবেন</string>
-    <string name="per_app_proxy_sort_mode_name">নাম অনুযায়ী</string>
-    <string name="per_app_proxy_sort_mode_package_name">প্যাকেজের নাম অনুযায়ী</string>
-    <string name="per_app_proxy_sort_mode_uid">UID অনুযায়ী</string>
-    <string name="per_app_proxy_sort_mode_install_time">ইনস্টলের সময় অনুযায়ী</string>
-    <string name="per_app_proxy_sort_mode_update_time">আপডেটের সময় অনুযায়ী</string>
-    <string name="per_app_proxy_sort_mode_reverse">উল্টো ক্রম</string>
-    <string name="per_app_proxy_filter">ফিল্টার</string>
-    <string name="per_app_proxy_hide_system_apps">সিস্টেম অ্যাপ লুকান</string>
-    <string name="per_app_proxy_hide_offline_apps">অফলাইন অ্যাপ লুকান</string>
-    <string name="per_app_proxy_hide_disabled_apps">বন্ধ করা অ্যাপ লুকান</string>
-    <string name="per_app_proxy_select">বাছাই করুন</string>
-    <string name="per_app_proxy_select_all">সব বাছাই করুন</string>
-    <string name="per_app_proxy_select_none">সব বাছাই সরান</string>
-    <string name="per_app_proxy_backup">ব্যাকআপ</string>
-    <string name="per_app_proxy_import">ক্লিপবোর্ড থেকে ইমপোর্ট করুন</string>
-    <string name="per_app_proxy_export">ক্লিপবোর্ডে এক্সপোর্ট করুন</string>
-    <string name="per_app_proxy_scan">স্ক্যান করুন</string>
-    <string name="per_app_proxy_scan_china_apps">চীনা অ্যাপ</string>
-    <string name="per_app_proxy_manage">ম্যানেজ করুন</string>
     <string name="content_description_app_icon">অ্যাপ আইকন</string>
-    <string name="per_app_proxy_managed_mode">ম্যানেজড মোড</string>
-    <string name="per_app_proxy_managed_mode_description">চীনা অ্যাপগুলি নিজে থেকে বাদ দিন</string>
-    <string name="per_app_proxy_package_query_mode">মোড</string>
-    <string name="per_app_proxy_shizuku_required">Play Store থেকে ইনস্টল করলে, অ্যাপ অনুযায়ী প্রক্সির জন্য Shizuku প্রয়োজন। Google Play আমাদের QUERY_ALL_PACKAGES অনুমতি ব্যবহার করতে দেয় না (যদিও একই ধরনের অন্যান্য অ্যাপকে নিষেধ করে না), যা অ্যাপের তালিকা দেখানোর জন্য প্রয়োজন।</string>
-    <string name="per_app_proxy_root_required">Play Store থেকে ইনস্টল করলে, অ্যাপ অনুযায়ী প্রক্সির জন্য ROOT প্রয়োজন। Google Play আমাদের QUERY_ALL_PACKAGES অনুমতি ব্যবহার করতে দেয় না (যদিও একই ধরনের অন্যান্য অ্যাপকে নিষেধ করে না), যা অ্যাপের তালিকা দেখানোর জন্য প্রয়োজন।</string>
     <string name="privileged_access_required">অ্যাপের সম্পূর্ণ তালিকা পেতে Root বা Shizuku অ্যাক্সেস প্রয়োজন</string>
 
     <!-- Permissions -->

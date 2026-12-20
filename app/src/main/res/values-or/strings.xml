@@ -56,7 +56,6 @@
     <string name="title_edit_profile">ପ୍ରୋଫାଇଲ୍ ଏଡିଟ୍ କରନ୍ତୁ</string>
     <string name="title_edit_configuration">କନ୍‌ଫିଗରେସନ୍ ଏଡିଟ୍ କରନ୍ତୁ</string>
     <string name="title_groups">ଗ୍ରୁପ୍</string>
-    <string name="title_debug">ଡିବଗ୍</string>
     <string name="title_connections">ସଂଯୋଗ</string>
     <string name="title_others">ଅନ‍୍ୟାନ‍୍ୟ</string>
     <string name="title_scan_result">ସ୍କାନ୍ ଫଳାଫଳ</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">ଅପ୍‌ଡେଟ୍ ସେଟିଂସ୍</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">ପ୍ରତି-ଆପ୍ ପ୍ରକ୍ସି</string>
-    <string name="per_app_proxy_mode">ପ୍ରକ୍ସି ମୋଡ୍</string>
-    <string name="per_app_proxy_mode_include">ଅନ୍ତର୍ଭୁକ୍ତ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_mode_include_description">କେବଳ ଚୟନିତ ଆପ୍‌ଗୁଡ଼ିକୁ VPN ଦେଇ ଯିବାକୁ ଅନୁମତି ଦିଆଯାଏ</string>
-    <string name="per_app_proxy_mode_exclude">ବାଦ୍ ଦିଅନ୍ତୁ</string>
-    <string name="per_app_proxy_mode_exclude_description">ଚୟନିତ ଆପ୍‌ଗୁଡ଼ିକୁ VPN ରୁ ବାଦ୍ ଦିଆଯିବ</string>
-    <string name="per_app_proxy_action_copy">କପି କରନ୍ତୁ</string>
-    <string name="per_app_proxy_action_copy_package_name">ପ‍୍ୟାକେଜ୍ ନାମ</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">ସର୍ଟ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_sort_mode_name">ନାମ ଅନୁସାରେ</string>
-    <string name="per_app_proxy_sort_mode_package_name">ପ‍୍ୟାକେଜ୍ ନାମ ଅନୁସାରେ</string>
-    <string name="per_app_proxy_sort_mode_uid">UID ଅନୁସାରେ</string>
-    <string name="per_app_proxy_sort_mode_install_time">ଇନ୍‌ଷ୍ଟଲ୍ ସମୟ ଅନୁସାରେ</string>
-    <string name="per_app_proxy_sort_mode_update_time">ଅପ୍‌ଡେଟ୍ ସମୟ ଅନୁସାରେ</string>
-    <string name="per_app_proxy_sort_mode_reverse">ଓଲଟା କ୍ରମ</string>
-    <string name="per_app_proxy_filter">ଫିଲ୍ଟର୍</string>
-    <string name="per_app_proxy_hide_system_apps">ସିଷ୍ଟମ୍ ଆପ୍ ଲୁଚାନ୍ତୁ</string>
-    <string name="per_app_proxy_hide_offline_apps">ଅଫ୍‌ଲାଇନ୍ ଆପ୍ ଲୁଚାନ୍ତୁ</string>
-    <string name="per_app_proxy_hide_disabled_apps">ଅକ୍ଷମ ଆପ୍ ଲୁଚାନ୍ତୁ</string>
-    <string name="per_app_proxy_select">ଚୟନ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_select_all">ସବୁ ଚୟନ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_select_none">ସବୁ ଚୟନ ହଟାନ୍ତୁ</string>
-    <string name="per_app_proxy_backup">ବ‍୍ୟାକ୍‌ଅପ୍</string>
-    <string name="per_app_proxy_import">କ୍ଲିପ୍‌ବୋର୍ଡ୍‌ରୁ ଇମ୍ପୋର୍ଟ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_export">କ୍ଲିପ୍‌ବୋର୍ଡ୍‌କୁ ଏକ୍ସପୋର୍ଟ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_scan">ସ୍କାନ୍ କରନ୍ତୁ</string>
-    <string name="per_app_proxy_scan_china_apps">ଚାଇନିଜ୍ ଆପ୍</string>
-    <string name="per_app_proxy_manage">ପରିଚାଳନା କରନ୍ତୁ</string>
     <string name="content_description_app_icon">ଆପ୍ ଆଇକନ୍</string>
-    <string name="per_app_proxy_managed_mode">ପରିଚାଳିତ ମୋଡ୍</string>
-    <string name="per_app_proxy_managed_mode_description">ଚାଇନିଜ୍ ଆପ୍‌ଗୁଡ଼ିକୁ ସ୍ବତଃ ବାଦ୍ ଦିଅନ୍ତୁ</string>
-    <string name="per_app_proxy_package_query_mode">ମୋଡ୍</string>
-    <string name="per_app_proxy_shizuku_required">Play Store ରୁ ଇନ୍‌ଷ୍ଟଲ୍ କଲେ, ପ୍ରତି-ଆପ୍ ପ୍ରକ୍ସି ପାଇଁ Shizuku ଆବଶ‍୍ୟକ। Google Play ଆମକୁ QUERY_ALL_PACKAGES ଅନୁମତି ବ‍୍ୟବହାର କରିବାକୁ ଦିଏ ନାହିଁ (ଯେତେବେଳେ କି ଅନ‍୍ୟ ସମାନ ଆପ୍‌ଗୁଡ଼ିକୁ ଏହା କରିବାରୁ ବାରଣ କରେ ନାହିଁ), ଯାହା ଆପ୍ ତାଲିକା ଦେଖାଇବା ପାଇଁ ଆବଶ‍୍ୟକ।</string>
-    <string name="per_app_proxy_root_required">Play Store ରୁ ଇନ୍‌ଷ୍ଟଲ୍ କଲେ, ପ୍ରତି-ଆପ୍ ପ୍ରକ୍ସି ପାଇଁ ROOT ଆବଶ‍୍ୟକ। Google Play ଆମକୁ QUERY_ALL_PACKAGES ଅନୁମତି ବ‍୍ୟବହାର କରିବାକୁ ଦିଏ ନାହିଁ (ଯେତେବେଳେ କି ଅନ‍୍ୟ ସମାନ ଆପ୍‌ଗୁଡ଼ିକୁ ଏହା କରିବାରୁ ବାରଣ କରେ ନାହିଁ), ଯାହା ଆପ୍ ତାଲିକା ଦେଖାଇବା ପାଇଁ ଆବଶ‍୍ୟକ।</string>
     <string name="privileged_access_required">ସମ୍ପୂର୍ଣ୍ଣ ଆପ୍ ତାଲିକା ପାଇବା ପାଇଁ Root କିମ୍ବା Shizuku ଆକ୍ସେସ୍ ଆବଶ‍୍ୟକ</string>
 
     <!-- Permissions -->

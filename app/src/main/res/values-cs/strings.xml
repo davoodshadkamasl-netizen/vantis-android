@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Upravit profil</string>
     <string name="title_edit_configuration">Upravit konfiguraci</string>
     <string name="title_groups">Skupiny</string>
-    <string name="title_debug">Ladění</string>
     <string name="title_connections">Připojení</string>
     <string name="title_others">Ostatní</string>
     <string name="title_scan_result">Výsledek skenování</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Nastavení aktualizací</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Proxy pro aplikace</string>
-    <string name="per_app_proxy_mode">Režim proxy</string>
-    <string name="per_app_proxy_mode_include">Zahrnout</string>
-    <string name="per_app_proxy_mode_include_description">Přes VPN mohou přistupovat pouze vybrané aplikace</string>
-    <string name="per_app_proxy_mode_exclude">Vyloučit</string>
-    <string name="per_app_proxy_mode_exclude_description">Vybrané aplikace budou z VPN vyloučeny</string>
-    <string name="per_app_proxy_action_copy">Kopírovat</string>
-    <string name="per_app_proxy_action_copy_package_name">Název balíčku</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Řadit podle</string>
-    <string name="per_app_proxy_sort_mode_name">Podle názvu</string>
-    <string name="per_app_proxy_sort_mode_package_name">Podle názvu balíčku</string>
-    <string name="per_app_proxy_sort_mode_uid">Podle UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Podle data instalace</string>
-    <string name="per_app_proxy_sort_mode_update_time">Podle data aktualizace</string>
-    <string name="per_app_proxy_sort_mode_reverse">Obrátit pořadí</string>
-    <string name="per_app_proxy_filter">Filtr</string>
-    <string name="per_app_proxy_hide_system_apps">Skrýt systémové aplikace</string>
-    <string name="per_app_proxy_hide_offline_apps">Skrýt offline aplikace</string>
-    <string name="per_app_proxy_hide_disabled_apps">Skrýt zakázané aplikace</string>
-    <string name="per_app_proxy_select">Vybrat</string>
-    <string name="per_app_proxy_select_all">Vybrat vše</string>
-    <string name="per_app_proxy_select_none">Zrušit výběr všech</string>
-    <string name="per_app_proxy_backup">Záloha</string>
-    <string name="per_app_proxy_import">Importovat ze schránky</string>
-    <string name="per_app_proxy_export">Exportovat do schránky</string>
-    <string name="per_app_proxy_scan">Skenovat</string>
-    <string name="per_app_proxy_scan_china_apps">Čínské aplikace</string>
-    <string name="per_app_proxy_manage">Spravovat</string>
     <string name="content_description_app_icon">Ikona aplikace</string>
-    <string name="per_app_proxy_managed_mode">Spravovaný režim</string>
-    <string name="per_app_proxy_managed_mode_description">Automaticky vyloučit čínské aplikace</string>
-    <string name="per_app_proxy_package_query_mode">Režim</string>
-    <string name="per_app_proxy_shizuku_required">Při instalaci z Obchodu Play vyžaduje proxy pro aplikace Shizuku. Google Play nám odmítá povolit oprávnění QUERY_ALL_PACKAGES (přestože jiným podobným aplikacím ho nezakazuje), které je potřeba k zobrazení seznamu aplikací.</string>
-    <string name="per_app_proxy_root_required">Při instalaci z Obchodu Play vyžaduje proxy pro aplikace ROOT. Google Play nám odmítá povolit oprávnění QUERY_ALL_PACKAGES (přestože jiným podobným aplikacím ho nezakazuje), které je potřeba k zobrazení seznamu aplikací.</string>
     <string name="privileged_access_required">K získání úplného seznamu aplikací je vyžadován přístup Root nebo Shizuku</string>
 
     <!-- Permissions -->

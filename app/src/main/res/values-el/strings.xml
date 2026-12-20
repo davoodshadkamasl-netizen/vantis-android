@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Επεξεργασία προφίλ</string>
     <string name="title_edit_configuration">Επεξεργασία διαμόρφωσης</string>
     <string name="title_groups">Ομάδες</string>
-    <string name="title_debug">Εντοπισμός σφαλμάτων</string>
     <string name="title_connections">Συνδέσεις</string>
     <string name="title_others">Άλλα</string>
     <string name="title_scan_result">Αποτέλεσμα σάρωσης</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Ρυθμίσεις ενημέρωσης</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Διακομιστής μεσολάβησης ανά εφαρμογή</string>
-    <string name="per_app_proxy_mode">Λειτουργία μεσολάβησης</string>
-    <string name="per_app_proxy_mode_include">Συμπερίληψη</string>
-    <string name="per_app_proxy_mode_include_description">Μόνο οι επιλεγμένες εφαρμογές περνούν μέσω του VPN</string>
-    <string name="per_app_proxy_mode_exclude">Εξαίρεση</string>
-    <string name="per_app_proxy_mode_exclude_description">Οι επιλεγμένες εφαρμογές θα εξαιρεθούν από το VPN</string>
-    <string name="per_app_proxy_action_copy">Αντιγραφή</string>
-    <string name="per_app_proxy_action_copy_package_name">Όνομα πακέτου</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Ταξινόμηση κατά</string>
-    <string name="per_app_proxy_sort_mode_name">Κατά όνομα</string>
-    <string name="per_app_proxy_sort_mode_package_name">Κατά όνομα πακέτου</string>
-    <string name="per_app_proxy_sort_mode_uid">Κατά UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Κατά χρόνο εγκατάστασης</string>
-    <string name="per_app_proxy_sort_mode_update_time">Κατά χρόνο ενημέρωσης</string>
-    <string name="per_app_proxy_sort_mode_reverse">Αντίστροφα</string>
-    <string name="per_app_proxy_filter">Φίλτρο</string>
-    <string name="per_app_proxy_hide_system_apps">Απόκρυψη εφαρμογών συστήματος</string>
-    <string name="per_app_proxy_hide_offline_apps">Απόκρυψη εφαρμογών εκτός σύνδεσης</string>
-    <string name="per_app_proxy_hide_disabled_apps">Απόκρυψη απενεργοποιημένων εφαρμογών</string>
-    <string name="per_app_proxy_select">Επιλογή</string>
-    <string name="per_app_proxy_select_all">Επιλογή όλων</string>
-    <string name="per_app_proxy_select_none">Αποεπιλογή όλων</string>
-    <string name="per_app_proxy_backup">Αντίγραφο ασφαλείας</string>
-    <string name="per_app_proxy_import">Εισαγωγή από το πρόχειρο</string>
-    <string name="per_app_proxy_export">Εξαγωγή στο πρόχειρο</string>
-    <string name="per_app_proxy_scan">Σάρωση</string>
-    <string name="per_app_proxy_scan_china_apps">Κινεζικές εφαρμογές</string>
-    <string name="per_app_proxy_manage">Διαχείριση</string>
     <string name="content_description_app_icon">Εικονίδιο εφαρμογής</string>
-    <string name="per_app_proxy_managed_mode">Διαχειριζόμενη λειτουργία</string>
-    <string name="per_app_proxy_managed_mode_description">Αυτόματη εξαίρεση κινεζικών εφαρμογών</string>
-    <string name="per_app_proxy_package_query_mode">Λειτουργία</string>
-    <string name="per_app_proxy_shizuku_required">Όταν η εγκατάσταση γίνεται από το Play Store, ο διακομιστής μεσολάβησης ανά εφαρμογή απαιτεί το Shizuku. Το Google Play αρνείται να μας επιτρέψει τη χρήση της άδειας QUERY_ALL_PACKAGES (χωρίς να το απαγορεύει σε άλλες παρόμοιες εφαρμογές), η οποία απαιτείται για την εμφάνιση της λίστας εφαρμογών.</string>
-    <string name="per_app_proxy_root_required">Όταν η εγκατάσταση γίνεται από το Play Store, ο διακομιστής μεσολάβησης ανά εφαρμογή απαιτεί ROOT. Το Google Play αρνείται να μας επιτρέψει τη χρήση της άδειας QUERY_ALL_PACKAGES (χωρίς να το απαγορεύει σε άλλες παρόμοιες εφαρμογές), η οποία απαιτείται για την εμφάνιση της λίστας εφαρμογών.</string>
     <string name="privileged_access_required">Απαιτείται πρόσβαση Root ή Shizuku για τη λήψη της πλήρους λίστας εφαρμογών</string>
 
     <!-- Permissions -->

@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Редагувати профіль</string>
     <string name="title_edit_configuration">Редагувати конфігурацію</string>
     <string name="title_groups">Групи</string>
-    <string name="title_debug">Налагодження</string>
     <string name="title_connections">Зʼєднання</string>
     <string name="title_others">Інше</string>
     <string name="title_scan_result">Результат сканування</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Налаштування оновлень</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Проксі для застосунків</string>
-    <string name="per_app_proxy_mode">Режим проксі</string>
-    <string name="per_app_proxy_mode_include">Включити</string>
-    <string name="per_app_proxy_mode_include_description">Лише вибрані застосунки працюватимуть через VPN</string>
-    <string name="per_app_proxy_mode_exclude">Виключити</string>
-    <string name="per_app_proxy_mode_exclude_description">Вибрані застосунки буде виключено з VPN</string>
-    <string name="per_app_proxy_action_copy">Копіювати</string>
-    <string name="per_app_proxy_action_copy_package_name">Назва пакета</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Сортування</string>
-    <string name="per_app_proxy_sort_mode_name">За назвою</string>
-    <string name="per_app_proxy_sort_mode_package_name">За назвою пакета</string>
-    <string name="per_app_proxy_sort_mode_uid">За UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">За часом встановлення</string>
-    <string name="per_app_proxy_sort_mode_update_time">За часом оновлення</string>
-    <string name="per_app_proxy_sort_mode_reverse">У зворотному порядку</string>
-    <string name="per_app_proxy_filter">Фільтр</string>
-    <string name="per_app_proxy_hide_system_apps">Приховати системні застосунки</string>
-    <string name="per_app_proxy_hide_offline_apps">Приховати застосунки без доступу до мережі</string>
-    <string name="per_app_proxy_hide_disabled_apps">Приховати вимкнені застосунки</string>
-    <string name="per_app_proxy_select">Вибрати</string>
-    <string name="per_app_proxy_select_all">Вибрати всі</string>
-    <string name="per_app_proxy_select_none">Скасувати вибір усіх</string>
-    <string name="per_app_proxy_backup">Резервна копія</string>
-    <string name="per_app_proxy_import">Імпортувати з буфера обміну</string>
-    <string name="per_app_proxy_export">Експортувати в буфер обміну</string>
-    <string name="per_app_proxy_scan">Сканувати</string>
-    <string name="per_app_proxy_scan_china_apps">Китайські застосунки</string>
-    <string name="per_app_proxy_manage">Керувати</string>
     <string name="content_description_app_icon">Значок застосунку</string>
-    <string name="per_app_proxy_managed_mode">Керований режим</string>
-    <string name="per_app_proxy_managed_mode_description">Автоматично виключати китайські застосунки</string>
-    <string name="per_app_proxy_package_query_mode">Режим</string>
-    <string name="per_app_proxy_shizuku_required">Якщо застосунок установлено з Play Store, проксі для застосунків потребує Shizuku. Google Play не дозволяє нам використовувати дозвіл QUERY_ALL_PACKAGES, потрібний для отримання списку застосунків (хоча іншим подібним застосункам це не заборонено).</string>
-    <string name="per_app_proxy_root_required">Якщо застосунок установлено з Play Store, проксі для застосунків потребує ROOT. Google Play не дозволяє нам використовувати дозвіл QUERY_ALL_PACKAGES, потрібний для отримання списку застосунків (хоча іншим подібним застосункам це не заборонено).</string>
     <string name="privileged_access_required">Щоб отримати повний список застосунків, потрібен доступ Root або Shizuku</string>
 
     <!-- Permissions -->

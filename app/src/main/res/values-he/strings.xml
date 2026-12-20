@@ -56,7 +56,6 @@
     <string name="title_edit_profile">עריכת פרופיל</string>
     <string name="title_edit_configuration">עריכת תצורה</string>
     <string name="title_groups">קבוצות</string>
-    <string name="title_debug">ניפוי באגים</string>
     <string name="title_connections">חיבורים</string>
     <string name="title_others">אחר</string>
     <string name="title_scan_result">תוצאת הסריקה</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">הגדרות עדכון</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">פרוקסי לפי אפליקציה</string>
-    <string name="per_app_proxy_mode">מצב הפרוקסי</string>
-    <string name="per_app_proxy_mode_include">הכללה</string>
-    <string name="per_app_proxy_mode_include_description">רק האפליקציות שנבחרו יעברו דרך ה-VPN</string>
-    <string name="per_app_proxy_mode_exclude">החרגה</string>
-    <string name="per_app_proxy_mode_exclude_description">האפליקציות שנבחרו יוחרגו מה-VPN</string>
-    <string name="per_app_proxy_action_copy">העתקה</string>
-    <string name="per_app_proxy_action_copy_package_name">שם החבילה</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">מיון לפי</string>
-    <string name="per_app_proxy_sort_mode_name">לפי שם</string>
-    <string name="per_app_proxy_sort_mode_package_name">לפי שם החבילה</string>
-    <string name="per_app_proxy_sort_mode_uid">לפי UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">לפי זמן ההתקנה</string>
-    <string name="per_app_proxy_sort_mode_update_time">לפי זמן העדכון</string>
-    <string name="per_app_proxy_sort_mode_reverse">סדר הפוך</string>
-    <string name="per_app_proxy_filter">סינון</string>
-    <string name="per_app_proxy_hide_system_apps">הסתרת אפליקציות מערכת</string>
-    <string name="per_app_proxy_hide_offline_apps">הסתרת אפליקציות ללא גישה לרשת</string>
-    <string name="per_app_proxy_hide_disabled_apps">הסתרת אפליקציות מושבתות</string>
-    <string name="per_app_proxy_select">בחירה</string>
-    <string name="per_app_proxy_select_all">בחירת הכול</string>
-    <string name="per_app_proxy_select_none">ביטול בחירת הכול</string>
-    <string name="per_app_proxy_backup">גיבוי</string>
-    <string name="per_app_proxy_import">ייבוא מהלוח</string>
-    <string name="per_app_proxy_export">ייצוא ללוח</string>
-    <string name="per_app_proxy_scan">סריקה</string>
-    <string name="per_app_proxy_scan_china_apps">אפליקציות סיניות</string>
-    <string name="per_app_proxy_manage">ניהול</string>
     <string name="content_description_app_icon">סמל האפליקציה</string>
-    <string name="per_app_proxy_managed_mode">מצב מנוהל</string>
-    <string name="per_app_proxy_managed_mode_description">החרגה אוטומטית של אפליקציות סיניות</string>
-    <string name="per_app_proxy_package_query_mode">מצב</string>
-    <string name="per_app_proxy_shizuku_required">בהתקנה מ-Play Store, פרוקסי לפי אפליקציה דורש את Shizuku. ‏Google Play מסרבת לאפשר לנו להשתמש בהרשאה QUERY_ALL_PACKAGES (בלי לאסור זאת על אפליקציות דומות אחרות), הנדרשת להצגת רשימת האפליקציות.</string>
-    <string name="per_app_proxy_root_required">בהתקנה מ-Play Store, פרוקסי לפי אפליקציה דורש ROOT. ‏Google Play מסרבת לאפשר לנו להשתמש בהרשאה QUERY_ALL_PACKAGES (בלי לאסור זאת על אפליקציות דומות אחרות), הנדרשת להצגת רשימת האפליקציות.</string>
     <string name="privileged_access_required">נדרשת גישת Root או Shizuku כדי לקבל את רשימת האפליקציות המלאה</string>
 
     <!-- Permissions -->

@@ -9,6 +9,4 @@ interface VendorInterface {
         onFailure: (Exception) -> Unit,
         onCropArea: ((QRCodeCropArea?) -> Unit)? = null,
     ): ImageAnalysis.Analyzer?
-
-    fun isPerAppProxyAvailable(): Boolean = true
 }

@@ -56,7 +56,6 @@
     <string name="title_edit_profile">تعديل ملف التعريف</string>
     <string name="title_edit_configuration">تعديل التكوين</string>
     <string name="title_groups">المجموعات</string>
-    <string name="title_debug">تصحيح الأخطاء</string>
     <string name="title_connections">الاتصالات</string>
     <string name="title_others">أخرى</string>
     <string name="title_scan_result">نتيجة المسح</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">إعدادات التحديث</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">وكيل لكل تطبيق</string>
-    <string name="per_app_proxy_mode">وضع الوكيل</string>
-    <string name="per_app_proxy_mode_include">تضمين</string>
-    <string name="per_app_proxy_mode_include_description">يُسمح للتطبيقات المحددة فقط بالمرور عبر VPN</string>
-    <string name="per_app_proxy_mode_exclude">استثناء</string>
-    <string name="per_app_proxy_mode_exclude_description">سيتم استثناء التطبيقات المحددة من VPN</string>
-    <string name="per_app_proxy_action_copy">نسخ</string>
-    <string name="per_app_proxy_action_copy_package_name">اسم الحزمة</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">الفرز حسب</string>
-    <string name="per_app_proxy_sort_mode_name">حسب الاسم</string>
-    <string name="per_app_proxy_sort_mode_package_name">حسب اسم الحزمة</string>
-    <string name="per_app_proxy_sort_mode_uid">حسب UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">حسب وقت التثبيت</string>
-    <string name="per_app_proxy_sort_mode_update_time">حسب وقت التحديث</string>
-    <string name="per_app_proxy_sort_mode_reverse">عكسي</string>
-    <string name="per_app_proxy_filter">التصفية</string>
-    <string name="per_app_proxy_hide_system_apps">إخفاء تطبيقات النظام</string>
-    <string name="per_app_proxy_hide_offline_apps">إخفاء التطبيقات غير المتصلة</string>
-    <string name="per_app_proxy_hide_disabled_apps">إخفاء التطبيقات المعطَّلة</string>
-    <string name="per_app_proxy_select">تحديد</string>
-    <string name="per_app_proxy_select_all">تحديد الكل</string>
-    <string name="per_app_proxy_select_none">إلغاء تحديد الكل</string>
-    <string name="per_app_proxy_backup">النسخ الاحتياطي</string>
-    <string name="per_app_proxy_import">استيراد من الحافظة</string>
-    <string name="per_app_proxy_export">تصدير إلى الحافظة</string>
-    <string name="per_app_proxy_scan">مسح</string>
-    <string name="per_app_proxy_scan_china_apps">التطبيقات الصينية</string>
-    <string name="per_app_proxy_manage">إدارة</string>
     <string name="content_description_app_icon">أيقونة التطبيق</string>
-    <string name="per_app_proxy_managed_mode">الوضع المُدار</string>
-    <string name="per_app_proxy_managed_mode_description">استثناء التطبيقات الصينية تلقائيًا</string>
-    <string name="per_app_proxy_package_query_mode">الوضع</string>
-    <string name="per_app_proxy_shizuku_required">عند التثبيت من Play Store، يتطلب الوكيل لكل تطبيق Shizuku. يرفض Google Play السماح لنا باستخدام إذن QUERY_ALL_PACKAGES (مع أنه لا يمنع تطبيقات مشابهة أخرى من ذلك)، وهو مطلوب لعرض قائمة التطبيقات.</string>
-    <string name="per_app_proxy_root_required">عند التثبيت من Play Store، يتطلب الوكيل لكل تطبيق صلاحيات ROOT. يرفض Google Play السماح لنا باستخدام إذن QUERY_ALL_PACKAGES (مع أنه لا يمنع تطبيقات مشابهة أخرى من ذلك)، وهو مطلوب لعرض قائمة التطبيقات.</string>
     <string name="privileged_access_required">يلزم الوصول عبر Root أو Shizuku للحصول على قائمة التطبيقات الكاملة</string>
 
     <!-- Permissions -->

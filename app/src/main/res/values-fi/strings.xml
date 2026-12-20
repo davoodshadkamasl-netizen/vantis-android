@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Muokkaa profiilia</string>
     <string name="title_edit_configuration">Muokkaa määrityksiä</string>
     <string name="title_groups">Ryhmät</string>
-    <string name="title_debug">Virheenkorjaus</string>
     <string name="title_connections">Yhteydet</string>
     <string name="title_others">Muut</string>
     <string name="title_scan_result">Skannauksen tulos</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Päivitysasetukset</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Sovelluskohtainen välityspalvelin</string>
-    <string name="per_app_proxy_mode">Välitystila</string>
-    <string name="per_app_proxy_mode_include">Sisällytä</string>
-    <string name="per_app_proxy_mode_include_description">Vain valitut sovellukset ohjataan VPN:n kautta</string>
-    <string name="per_app_proxy_mode_exclude">Jätä pois</string>
-    <string name="per_app_proxy_mode_exclude_description">Valitut sovellukset jätetään VPN:n ulkopuolelle</string>
-    <string name="per_app_proxy_action_copy">Kopioi</string>
-    <string name="per_app_proxy_action_copy_package_name">Paketin nimi</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Järjestä</string>
-    <string name="per_app_proxy_sort_mode_name">Nimen mukaan</string>
-    <string name="per_app_proxy_sort_mode_package_name">Paketin nimen mukaan</string>
-    <string name="per_app_proxy_sort_mode_uid">UID:n mukaan</string>
-    <string name="per_app_proxy_sort_mode_install_time">Asennusajan mukaan</string>
-    <string name="per_app_proxy_sort_mode_update_time">Päivitysajan mukaan</string>
-    <string name="per_app_proxy_sort_mode_reverse">Käänteinen</string>
-    <string name="per_app_proxy_filter">Suodata</string>
-    <string name="per_app_proxy_hide_system_apps">Piilota järjestelmäsovellukset</string>
-    <string name="per_app_proxy_hide_offline_apps">Piilota offline-sovellukset</string>
-    <string name="per_app_proxy_hide_disabled_apps">Piilota käytöstä poistetut sovellukset</string>
-    <string name="per_app_proxy_select">Valitse</string>
-    <string name="per_app_proxy_select_all">Valitse kaikki</string>
-    <string name="per_app_proxy_select_none">Poista kaikki valinnat</string>
-    <string name="per_app_proxy_backup">Varmuuskopio</string>
-    <string name="per_app_proxy_import">Tuo leikepöydältä</string>
-    <string name="per_app_proxy_export">Vie leikepöydälle</string>
-    <string name="per_app_proxy_scan">Skannaa</string>
-    <string name="per_app_proxy_scan_china_apps">Kiinalaiset sovellukset</string>
-    <string name="per_app_proxy_manage">Hallinnoi</string>
     <string name="content_description_app_icon">Sovelluksen kuvake</string>
-    <string name="per_app_proxy_managed_mode">Hallinnoitu tila</string>
-    <string name="per_app_proxy_managed_mode_description">Jätä kiinalaiset sovellukset automaattisesti pois</string>
-    <string name="per_app_proxy_package_query_mode">Tila</string>
-    <string name="per_app_proxy_shizuku_required">Kun sovellus on asennettu Play Kaupasta, sovelluskohtainen välityspalvelin vaatii Shizukun. Google Play ei salli meidän käyttää QUERY_ALL_PACKAGES-lupaa (vaikka se ei estä muita vastaavia sovelluksia käyttämästä sitä), jota tarvitaan sovellusten luetteloimiseen.</string>
-    <string name="per_app_proxy_root_required">Kun sovellus on asennettu Play Kaupasta, sovelluskohtainen välityspalvelin vaatii ROOT-oikeudet. Google Play ei salli meidän käyttää QUERY_ALL_PACKAGES-lupaa (vaikka se ei estä muita vastaavia sovelluksia käyttämästä sitä), jota tarvitaan sovellusten luetteloimiseen.</string>
     <string name="privileged_access_required">Täydellisen sovellusluettelon hakeminen vaatii Root- tai Shizuku-käyttöoikeuden</string>
 
     <!-- Permissions -->
