@@ -63,7 +63,7 @@ fun WarpConfigScreen(
                     errorMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("WARP endpoint") },
+                label = { Text("WARP endpoint (IP)") },
                 singleLine = true,
                 enabled = !isSaving,
             )
@@ -96,8 +96,12 @@ fun WarpConfigScreen(
                                     WarpRegistration.createAccount(endpoint, port)
                                 }
                                 onProfileCreated(profileId)
-                            } catch (_: Exception) {
-                                errorMessage = "ساخت حساب انجام نشد. پذیرش درخواست یا دسترسی شبکه تأیید نشد."
+                            } catch (e: Exception) {
+                                errorMessage = if (e.message == "فقط IP") {
+                                    "فقط IP عددی مجاز است؛ نام دامنه پذیرفته نمی‌شود."
+                                } else {
+                                    "ساخت یا به‌روزرسانی پروفایل WARP انجام نشد. پذیرش درخواست یا دسترسی شبکه تأیید نشد."
+                                }
                             } finally {
                                 isSaving = false
                             }
