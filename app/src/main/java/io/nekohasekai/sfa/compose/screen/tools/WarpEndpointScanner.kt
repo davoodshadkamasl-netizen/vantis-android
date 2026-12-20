@@ -58,10 +58,15 @@ object WarpEndpointScanner {
         handshakeSignal = null
         scanCandidates = (listOfNotNull(firstCandidate) + candidates)
             .distinctBy { "${it.address}:${it.port}" }
+        // A new scan replaces the previous report. Keeping every historical
+        // result caused the Compose screen to retain an unbounded list.
         _state.value = WarpEndpointScanState(
             isScanning = true,
+            currentIndex = 0,
             total = scanCandidates.size,
+            results = emptyList(),
             message = "آماده‌سازی اسکن endpointها",
+            selected = null,
         )
     }
 
@@ -92,12 +97,12 @@ object WarpEndpointScanner {
 
     fun record(candidate: WarpEndpointCandidate, status: String, detail: String) {
         _state.value = _state.value.copy(
-            results = _state.value.results + WarpEndpointScanResult(
+            results = (_state.value.results + WarpEndpointScanResult(
                 candidate.address,
                 candidate.port,
                 status,
                 detail,
-            ),
+            )).takeLast(32),
         )
     }
 
