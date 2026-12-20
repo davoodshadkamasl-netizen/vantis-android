@@ -42,8 +42,35 @@ object WarpAccountStore {
     @Synchronized
     fun loadProfileConfig(): String = loadPayload().getString("profile")
 
+    /** Load the saved endpoint, migrating older payloads from the profile itself. */
+    @Synchronized
+    fun loadEndpoint(defaultAddress: String, defaultPort: Int): Pair<String, Int> {
+        if (!hasAccount()) return defaultAddress to defaultPort
+        val payload = loadPayload()
+        val savedAddress = payload.optString("endpoint")
+        val savedPort = payload.optInt("endpoint_port", 0)
+        if (savedAddress.isNotBlank() && savedPort in 1..65535) {
+            return savedAddress to savedPort
+        }
+        val peer = runCatching {
+            JSONObject(payload.getString("profile"))
+                .getJSONArray("endpoints")
+                .getJSONObject(0)
+                .getJSONArray("peers")
+                .getJSONObject(0)
+        }.getOrNull()
+        val profileAddress = peer?.optString("address").orEmpty()
+        val profilePort = peer?.optInt("port", 0) ?: 0
+        return if (profileAddress.isNotBlank() && profilePort in 1..65535) {
+            profileAddress to profilePort
+        } else {
+            defaultAddress to defaultPort
+        }
+    }
+
     @Synchronized
     fun updateProfileEndpoint(endpoint: String, port: Int) {
+        require(endpoint.isNotBlank() && port in 1..65535)
         val payload = loadPayload()
         val profile = JSONObject(payload.getString("profile"))
         val endpoints = profile.getJSONArray("endpoints")
@@ -52,7 +79,9 @@ object WarpAccountStore {
         peers.getJSONObject(0)
             .put("address", endpoint)
             .put("port", port)
-        payload.put("profile", profile.toString(2))
+        payload.put("endpoint", endpoint)
+            .put("endpoint_port", port)
+            .put("profile", profile.toString(2))
         save(payload)
     }
 
