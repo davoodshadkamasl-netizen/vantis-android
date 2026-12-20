@@ -56,7 +56,6 @@
     <string name="title_edit_profile">プロファイルを編集</string>
     <string name="title_edit_configuration">構成を編集</string>
     <string name="title_groups">グループ</string>
-    <string name="title_debug">デバッグ</string>
     <string name="title_connections">接続</string>
     <string name="title_others">その他</string>
     <string name="title_scan_result">スキャン結果</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">アップデート設定</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">アプリ単位のプロキシ</string>
-    <string name="per_app_proxy_mode">プロキシモード</string>
-    <string name="per_app_proxy_mode_include">含める</string>
-    <string name="per_app_proxy_mode_include_description">選択したアプリのみがVPNを経由します</string>
-    <string name="per_app_proxy_mode_exclude">除外</string>
-    <string name="per_app_proxy_mode_exclude_description">選択したアプリはVPNから除外されます</string>
-    <string name="per_app_proxy_action_copy">コピー</string>
-    <string name="per_app_proxy_action_copy_package_name">パッケージ名</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">並べ替え</string>
-    <string name="per_app_proxy_sort_mode_name">名前順</string>
-    <string name="per_app_proxy_sort_mode_package_name">パッケージ名順</string>
-    <string name="per_app_proxy_sort_mode_uid">UID順</string>
-    <string name="per_app_proxy_sort_mode_install_time">インストール日時順</string>
-    <string name="per_app_proxy_sort_mode_update_time">アップデート日時順</string>
-    <string name="per_app_proxy_sort_mode_reverse">逆順</string>
-    <string name="per_app_proxy_filter">フィルタ</string>
-    <string name="per_app_proxy_hide_system_apps">システムアプリを非表示</string>
-    <string name="per_app_proxy_hide_offline_apps">オフラインのアプリを非表示</string>
-    <string name="per_app_proxy_hide_disabled_apps">無効なアプリを非表示</string>
-    <string name="per_app_proxy_select">選択</string>
-    <string name="per_app_proxy_select_all">すべて選択</string>
-    <string name="per_app_proxy_select_none">すべて選択解除</string>
-    <string name="per_app_proxy_backup">バックアップ</string>
-    <string name="per_app_proxy_import">クリップボードから読み込む</string>
-    <string name="per_app_proxy_export">クリップボードに書き出す</string>
-    <string name="per_app_proxy_scan">スキャン</string>
-    <string name="per_app_proxy_scan_china_apps">中国のアプリ</string>
-    <string name="per_app_proxy_manage">管理</string>
     <string name="content_description_app_icon">アプリアイコン</string>
-    <string name="per_app_proxy_managed_mode">管理モード</string>
-    <string name="per_app_proxy_managed_mode_description">中国のアプリを自動的に除外</string>
-    <string name="per_app_proxy_package_query_mode">モード</string>
-    <string name="per_app_proxy_shizuku_required">Playストアからインストールした場合、アプリ単位のプロキシにはShizukuが必要です。Google Playは、アプリの一覧表示に必要なQUERY_ALL_PACKAGES権限の使用を（他の類似アプリには禁止していないにもかかわらず）許可していません。</string>
-    <string name="per_app_proxy_root_required">Playストアからインストールした場合、アプリ単位のプロキシにはROOTが必要です。Google Playは、アプリの一覧表示に必要なQUERY_ALL_PACKAGES権限の使用を（他の類似アプリには禁止していないにもかかわらず）許可していません。</string>
     <string name="privileged_access_required">アプリの完全な一覧を取得するにはRootまたはShizukuのアクセス権が必要です</string>
 
     <!-- Permissions -->
