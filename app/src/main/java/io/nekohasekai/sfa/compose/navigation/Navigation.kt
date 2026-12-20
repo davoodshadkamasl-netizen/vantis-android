@@ -74,6 +74,7 @@ fun NavHost(
                     showStartFab = showStartFab,
                     showStatusBar = showStatusBar,
                     onOpenNewProfile = onOpenNewProfile,
+                    onOpenWarp = { navController.navigate("settings/warp") },
                     viewModel = dashboardViewModel,
                 )
             } else {
@@ -82,6 +83,7 @@ fun NavHost(
                     showStartFab = showStartFab,
                     showStatusBar = showStatusBar,
                     onOpenNewProfile = onOpenNewProfile,
+                    onOpenWarp = { navController.navigate("settings/warp") },
                 )
             }
         }
