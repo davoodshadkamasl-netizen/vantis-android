@@ -32,6 +32,8 @@ import io.nekohasekai.sfa.constant.Action
 import io.nekohasekai.sfa.constant.Alert
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.ProfileManager
+import io.nekohasekai.sfa.database.Profile
+import io.nekohasekai.sfa.compose.screen.tools.WarpAccountStore
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
@@ -146,7 +148,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                 return
             }
 
-            val content = File(profile.typed.path).readText()
+            val content = readProfileContent(profile)
             if (content.isBlank()) {
                 stopAndAlert(Alert.EmptyConfiguration)
                 return
@@ -221,7 +223,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             return
         }
 
-        val content = File(profile.typed.path).readText()
+        val content = readProfileContent(profile)
         if (content.isBlank()) {
             stopAndAlert(Alert.EmptyConfiguration)
             return
@@ -248,6 +250,13 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             }
         }
     }
+
+    private fun readProfileContent(profile: Profile): String =
+        if (profile.typed.path == WarpAccountStore.PROFILE_PATH) {
+            WarpAccountStore.loadProfileConfig()
+        } else {
+            File(profile.typed.path).readText()
+        }
 
     private fun overrideOptions(): OverrideOptions =
         OverrideOptions(false, emptyList(), emptyList())
