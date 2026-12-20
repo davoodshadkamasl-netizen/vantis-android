@@ -588,7 +588,10 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     }
 
     override fun writeDebugMessage(message: String) {
-        val safeMessage = message.replace(Regex("peer\\([^)]*\\)"), "peer(<redacted>)")
+        val safeMessage = message
+            .replace(Regex("peer\\([^)]*\\)"), "peer(<redacted>)")
+            .replace(Regex("(?<![A-Za-z0-9])(?:\\d{1,3}\\.){3}\\d{1,3}(?![A-Za-z0-9])"), "<ip-redacted>")
+            .replace(Regex("(?i)(?<![A-F0-9:])(?:[A-F0-9]{1,4}:){2,7}[A-F0-9]{0,4}(?![A-F0-9:])"), "<ip-redacted>")
         WarpEndpointScanner.onDebugMessage(safeMessage)
         Log.d("sing-box", safeMessage)
     }
