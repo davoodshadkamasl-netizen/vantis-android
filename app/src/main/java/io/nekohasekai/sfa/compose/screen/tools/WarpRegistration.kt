@@ -53,6 +53,7 @@ internal object WarpRegistration {
                     .put("public_key", publicKey)
                     .put("endpoint", endpoint)
                     .put("endpoint_port", port)
+                    .put("endpoint_schema_version", WarpAccountStore.ENDPOINT_SCHEMA_VERSION)
                     .put("profile", profile),
             )
         } else {

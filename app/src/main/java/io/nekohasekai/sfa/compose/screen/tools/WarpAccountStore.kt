@@ -17,6 +17,7 @@ import java.security.KeyStore
  */
 object WarpAccountStore {
     const val PROFILE_PATH = "warp-secure://account"
+    const val ENDPOINT_SCHEMA_VERSION = 2
 
     private const val PREFS = "warp_secure_store"
     private const val PAYLOAD = "encrypted_payload"
@@ -47,6 +48,13 @@ object WarpAccountStore {
     fun loadEndpoint(defaultAddress: String, defaultPort: Int): Pair<String, Int> {
         if (!hasAccount()) return defaultAddress to defaultPort
         val payload = loadPayload()
+        // One-time migration: accounts created before endpoint schema v2 may contain
+        // a legacy hostname/endpoint. Apply the current canonical default to both the
+        // encrypted endpoint fields and the actual sing-box peer profile exactly once.
+        if (payload.optInt("endpoint_schema_version", 0) < ENDPOINT_SCHEMA_VERSION) {
+            updateProfileEndpoint(defaultAddress, defaultPort)
+            return defaultAddress to defaultPort
+        }
         val savedAddress = payload.optString("endpoint")
         val savedPort = payload.optInt("endpoint_port", 0)
         if (savedAddress.isNotBlank() && savedPort in 1..65535) {
@@ -81,6 +89,7 @@ object WarpAccountStore {
             .put("port", port)
         payload.put("endpoint", endpoint)
             .put("endpoint_port", port)
+            .put("endpoint_schema_version", ENDPOINT_SCHEMA_VERSION)
             .put("profile", profile.toString(2))
         save(payload)
     }
