@@ -4,8 +4,6 @@ import android.app.Application
 import android.app.NotificationManager
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
 import android.content.res.Configuration
 import android.net.ConnectivityManager
 import android.net.wifi.WifiManager
@@ -16,7 +14,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.getSystemService
 import io.nekohasekai.libbox.SetupOptions
 import io.nekohasekai.libbox.setup
-import io.nekohasekai.sfa.bg.AppChangeReceiver
 import io.nekohasekai.sfa.constant.Bugs
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.utils.AppLanguage
@@ -61,16 +58,6 @@ class Application : Application() {
                 Log.w("Application", "setup libbox: ${it.message}")
             }
         }
-
-        registerReceiver(
-            AppChangeReceiver(),
-            IntentFilter().apply {
-                addAction(Intent.ACTION_PACKAGE_ADDED)
-                addAction(Intent.ACTION_PACKAGE_REMOVED)
-                addAction(Intent.ACTION_PACKAGE_REPLACED)
-                addDataScheme("package")
-            },
-        )
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
