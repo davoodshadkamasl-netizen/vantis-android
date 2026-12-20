@@ -56,7 +56,6 @@
     <string name="title_edit_profile">ਪ੍ਰੋਫਾਈਲ ਦਾ ਸੰਪਾਦਨ ਕਰੋ</string>
     <string name="title_edit_configuration">ਸੰਰੂਪਣ ਦਾ ਸੰਪਾਦਨ ਕਰੋ</string>
     <string name="title_groups">ਗਰੁੱਪ</string>
-    <string name="title_debug">ਡੀਬੱਗ</string>
     <string name="title_connections">ਕਨੈਕਸ਼ਨ</string>
     <string name="title_others">ਹੋਰ</string>
     <string name="title_scan_result">ਸਕੈਨ ਦਾ ਨਤੀਜਾ</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">ਅੱਪਡੇਟ ਸੈਟਿੰਗਾਂ</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">ਹਰੇਕ ਐਪ ਲਈ ਪ੍ਰੌਕਸੀ</string>
-    <string name="per_app_proxy_mode">ਪ੍ਰੌਕਸੀ ਮੋਡ</string>
-    <string name="per_app_proxy_mode_include">ਸ਼ਾਮਲ ਕਰੋ</string>
-    <string name="per_app_proxy_mode_include_description">ਸਿਰਫ਼ ਚੁਣੀਆਂ ਐਪਾਂ ਨੂੰ VPN ਰਾਹੀਂ ਲੰਘਣ ਦੀ ਆਗਿਆ ਹੈ</string>
-    <string name="per_app_proxy_mode_exclude">ਬਾਹਰ ਰੱਖੋ</string>
-    <string name="per_app_proxy_mode_exclude_description">ਚੁਣੀਆਂ ਐਪਾਂ ਨੂੰ VPN ਤੋਂ ਬਾਹਰ ਰੱਖਿਆ ਜਾਵੇਗਾ</string>
-    <string name="per_app_proxy_action_copy">ਕਾਪੀ ਕਰੋ</string>
-    <string name="per_app_proxy_action_copy_package_name">ਪੈਕੇਜ ਦਾ ਨਾਮ</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">ਇਸ ਮੁਤਾਬਕ ਛਾਂਟੋ</string>
-    <string name="per_app_proxy_sort_mode_name">ਨਾਮ ਮੁਤਾਬਕ</string>
-    <string name="per_app_proxy_sort_mode_package_name">ਪੈਕੇਜ ਦੇ ਨਾਮ ਮੁਤਾਬਕ</string>
-    <string name="per_app_proxy_sort_mode_uid">UID ਮੁਤਾਬਕ</string>
-    <string name="per_app_proxy_sort_mode_install_time">ਸਥਾਪਨਾ ਦੇ ਸਮੇਂ ਮੁਤਾਬਕ</string>
-    <string name="per_app_proxy_sort_mode_update_time">ਅੱਪਡੇਟ ਦੇ ਸਮੇਂ ਮੁਤਾਬਕ</string>
-    <string name="per_app_proxy_sort_mode_reverse">ਉਲਟਾ ਕ੍ਰਮ</string>
-    <string name="per_app_proxy_filter">ਫਿਲਟਰ</string>
-    <string name="per_app_proxy_hide_system_apps">ਸਿਸਟਮ ਐਪਾਂ ਲੁਕਾਓ</string>
-    <string name="per_app_proxy_hide_offline_apps">ਆਫ਼ਲਾਈਨ ਐਪਾਂ ਲੁਕਾਓ</string>
-    <string name="per_app_proxy_hide_disabled_apps">ਬੰਦ ਕੀਤੀਆਂ ਐਪਾਂ ਲੁਕਾਓ</string>
-    <string name="per_app_proxy_select">ਚੁਣੋ</string>
-    <string name="per_app_proxy_select_all">ਸਭ ਚੁਣੋ</string>
-    <string name="per_app_proxy_select_none">ਸਭ ਦੀ ਚੋਣ ਹਟਾਓ</string>
-    <string name="per_app_proxy_backup">ਬੈਕਅੱਪ</string>
-    <string name="per_app_proxy_import">ਕਲਿੱਪਬੋਰਡ ਤੋਂ ਆਯਾਤ ਕਰੋ</string>
-    <string name="per_app_proxy_export">ਕਲਿੱਪਬੋਰਡ ʼਤੇ ਨਿਰਯਾਤ ਕਰੋ</string>
-    <string name="per_app_proxy_scan">ਸਕੈਨ ਕਰੋ</string>
-    <string name="per_app_proxy_scan_china_apps">ਚੀਨੀ ਐਪਾਂ</string>
-    <string name="per_app_proxy_manage">ਪ੍ਰਬੰਧਿਤ ਕਰੋ</string>
     <string name="content_description_app_icon">ਐਪ ਪ੍ਰਤੀਕ</string>
-    <string name="per_app_proxy_managed_mode">ਪ੍ਰਬੰਧਿਤ ਮੋਡ</string>
-    <string name="per_app_proxy_managed_mode_description">ਚੀਨੀ ਐਪਾਂ ਨੂੰ ਸਵੈਚਲਿਤ ਤੌਰ ʼਤੇ ਬਾਹਰ ਰੱਖੋ</string>
-    <string name="per_app_proxy_package_query_mode">ਮੋਡ</string>
-    <string name="per_app_proxy_shizuku_required">Play Store ਤੋਂ ਸਥਾਪਤ ਕਰਨ ʼਤੇ, ਹਰੇਕ ਐਪ ਲਈ ਪ੍ਰੌਕਸੀ ਵਾਸਤੇ Shizuku ਲੋੜੀਂਦਾ ਹੈ। Google Play ਸਾਨੂੰ QUERY_ALL_PACKAGES ਇਜਾਜ਼ਤ ਵਰਤਣ ਨਹੀਂ ਦਿੰਦਾ (ਜਦਕਿ ਅਜਿਹੀਆਂ ਹੋਰ ਐਪਾਂ ʼਤੇ ਪਾਬੰਦੀ ਨਹੀਂ ਲਾਉਂਦਾ), ਜੋ ਐਪਾਂ ਦੀ ਸੂਚੀ ਦਿਖਾਉਣ ਲਈ ਲੋੜੀਂਦੀ ਹੈ।</string>
-    <string name="per_app_proxy_root_required">Play Store ਤੋਂ ਸਥਾਪਤ ਕਰਨ ʼਤੇ, ਹਰੇਕ ਐਪ ਲਈ ਪ੍ਰੌਕਸੀ ਵਾਸਤੇ ROOT ਲੋੜੀਂਦਾ ਹੈ। Google Play ਸਾਨੂੰ QUERY_ALL_PACKAGES ਇਜਾਜ਼ਤ ਵਰਤਣ ਨਹੀਂ ਦਿੰਦਾ (ਜਦਕਿ ਅਜਿਹੀਆਂ ਹੋਰ ਐਪਾਂ ʼਤੇ ਪਾਬੰਦੀ ਨਹੀਂ ਲਾਉਂਦਾ), ਜੋ ਐਪਾਂ ਦੀ ਸੂਚੀ ਦਿਖਾਉਣ ਲਈ ਲੋੜੀਂਦੀ ਹੈ।</string>
     <string name="privileged_access_required">ਐਪਾਂ ਦੀ ਪੂਰੀ ਸੂਚੀ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ Root ਜਾਂ Shizuku ਪਹੁੰਚ ਲੋੜੀਂਦੀ ਹੈ</string>
 
     <!-- Permissions -->
