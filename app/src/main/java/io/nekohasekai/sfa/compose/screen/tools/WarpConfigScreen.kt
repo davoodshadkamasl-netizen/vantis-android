@@ -5,13 +5,16 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +39,29 @@ fun WarpConfigScreen(
     var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var showResetConfirmation by remember { mutableStateOf(false) }
+
+    fun createAccount(forceNew: Boolean) {
+        if (isSaving) return
+        isSaving = true
+        errorMessage = null
+        scope.launch {
+            try {
+                val profileId = withContext(Dispatchers.IO) {
+                    WarpRegistration.createAccount(endpoint, port, forceNew)
+                }
+                onProfileCreated(profileId)
+            } catch (e: Exception) {
+                errorMessage = if (e.message == "فقط IP") {
+                    "فقط IP عددی مجاز است؛ نام دامنه پذیرفته نمی‌شود."
+                } else {
+                    "ساخت یا به‌روزرسانی پروفایل WARP انجام نشد. پذیرش درخواست یا دسترسی شبکه تأیید نشد."
+                }
+            } finally {
+                isSaving = false
+            }
+        }
+    }
 
     Scaffold(
         topBar = {
@@ -86,28 +112,7 @@ fun WarpConfigScreen(
                 )
             }
             Button(
-                onClick = {
-                    if (!isSaving) {
-                        isSaving = true
-                        errorMessage = null
-                        scope.launch {
-                            try {
-                                val profileId = withContext(Dispatchers.IO) {
-                                    WarpRegistration.createAccount(endpoint, port)
-                                }
-                                onProfileCreated(profileId)
-                            } catch (e: Exception) {
-                                errorMessage = if (e.message == "فقط IP") {
-                                    "فقط IP عددی مجاز است؛ نام دامنه پذیرفته نمی‌شود."
-                                } else {
-                                    "ساخت یا به‌روزرسانی پروفایل WARP انجام نشد. پذیرش درخواست یا دسترسی شبکه تأیید نشد."
-                                }
-                            } finally {
-                                isSaving = false
-                            }
-                        }
-                    }
-                },
+                onClick = { createAccount(false) },
                 enabled = !isSaving && endpoint.isNotBlank() && port.isNotBlank(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
@@ -121,11 +126,50 @@ fun WarpConfigScreen(
                     Text(if (errorMessage == null) "ساخت حساب WARP" else "تلاش دوباره")
                 }
             }
+            if (WarpAccountStore.hasAccount()) {
+                OutlinedButton(
+                    onClick = { showResetConfirmation = true },
+                    enabled = !isSaving,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("حذف حساب ذخیره‌شده و ساخت دوباره")
+                }
+            }
+            Text(
+                text = "این گزینه اطلاعات حساب و کلیدهای ذخیره‌شده روی همین گوشی را پاک می‌کند و ثبت‌نام تازه می‌فرستد؛ حذف دستگاه قبلی از حساب سمت Cloudflare انجام نمی‌شود.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             Text(
                 text = "ثبت‌نام از API غیررسمی و مستندنشدۀ عمومی Cloudflare استفاده می‌کند؛ پذیرش درخواست و اتصال از شبکه شما تأیید نشده است.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+    }
+
+    if (showResetConfirmation) {
+        AlertDialog(
+            onDismissRequest = { showResetConfirmation = false },
+            title = { Text("حذف حساب ذخیره‌شده؟") },
+            text = {
+                Text("کلیدها و اطلاعات فعلی فقط از این گوشی پاک می‌شوند. دستگاه قبلی در حساب Cloudflare حذف نخواهد شد.")
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showResetConfirmation = false
+                        createAccount(true)
+                    },
+                ) {
+                    Text("حذف و ساخت دوباره")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showResetConfirmation = false }) {
+                    Text("انصراف")
+                }
+            },
+        )
     }
 }
