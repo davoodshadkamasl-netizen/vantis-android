@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Redigera profil</string>
     <string name="title_edit_configuration">Redigera konfiguration</string>
     <string name="title_groups">Grupper</string>
-    <string name="title_debug">Felsökning</string>
     <string name="title_connections">Anslutningar</string>
     <string name="title_others">Övrigt</string>
     <string name="title_scan_result">Skanningsresultat</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Uppdateringsinställningar</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Proxy per app</string>
-    <string name="per_app_proxy_mode">Proxyläge</string>
-    <string name="per_app_proxy_mode_include">Inkludera</string>
-    <string name="per_app_proxy_mode_include_description">Endast valda appar går via VPN</string>
-    <string name="per_app_proxy_mode_exclude">Exkludera</string>
-    <string name="per_app_proxy_mode_exclude_description">Valda appar exkluderas från VPN</string>
-    <string name="per_app_proxy_action_copy">Kopiera</string>
-    <string name="per_app_proxy_action_copy_package_name">Paketnamn</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Sortera efter</string>
-    <string name="per_app_proxy_sort_mode_name">Efter namn</string>
-    <string name="per_app_proxy_sort_mode_package_name">Efter paketnamn</string>
-    <string name="per_app_proxy_sort_mode_uid">Efter UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Efter installationstid</string>
-    <string name="per_app_proxy_sort_mode_update_time">Efter uppdateringstid</string>
-    <string name="per_app_proxy_sort_mode_reverse">Omvänd ordning</string>
-    <string name="per_app_proxy_filter">Filter</string>
-    <string name="per_app_proxy_hide_system_apps">Dölj systemappar</string>
-    <string name="per_app_proxy_hide_offline_apps">Dölj appar utan nätverksåtkomst</string>
-    <string name="per_app_proxy_hide_disabled_apps">Dölj inaktiverade appar</string>
-    <string name="per_app_proxy_select">Välj</string>
-    <string name="per_app_proxy_select_all">Markera alla</string>
-    <string name="per_app_proxy_select_none">Avmarkera alla</string>
-    <string name="per_app_proxy_backup">Säkerhetskopia</string>
-    <string name="per_app_proxy_import">Importera från urklipp</string>
-    <string name="per_app_proxy_export">Exportera till urklipp</string>
-    <string name="per_app_proxy_scan">Skanna</string>
-    <string name="per_app_proxy_scan_china_apps">Kinesiska appar</string>
-    <string name="per_app_proxy_manage">Hantera</string>
     <string name="content_description_app_icon">Appsymbol</string>
-    <string name="per_app_proxy_managed_mode">Hanterat läge</string>
-    <string name="per_app_proxy_managed_mode_description">Exkludera kinesiska appar automatiskt</string>
-    <string name="per_app_proxy_package_query_mode">Läge</string>
-    <string name="per_app_proxy_shizuku_required">Vid installation från Play Butik kräver proxy per app Shizuku. Google Play vägrar låta oss använda behörigheten QUERY_ALL_PACKAGES, som krävs för att lista appar. Andra liknande appar förbjuds dock inte att använda den.</string>
-    <string name="per_app_proxy_root_required">Vid installation från Play Butik kräver proxy per app ROOT. Google Play vägrar låta oss använda behörigheten QUERY_ALL_PACKAGES, som krävs för att lista appar. Andra liknande appar förbjuds dock inte att använda den.</string>
     <string name="privileged_access_required">Root- eller Shizuku-åtkomst krävs för att hämta den fullständiga applistan</string>
 
     <!-- Permissions -->
