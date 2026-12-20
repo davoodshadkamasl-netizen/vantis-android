@@ -94,13 +94,11 @@ class Application : Application() {
         commandServerSecret = "",
         logMaxLines = 3000,
         debug = BuildConfig.DEBUG,
-        crashReportSource = "Application",
         appVersion = BuildConfig.VERSION_CODE.toString(),
         appMarketingVersion = BuildConfig.VERSION_NAME,
         oomKillerEnabled = Settings.oomKillerEnabled,
         oomKillerDisabled = Settings.oomKillerDisabled,
         oomMemoryLimit = Settings.oomMemoryLimitMB.toLong() * 1024L * 1024L,
-        powerReportEnabled = Settings.powerReportEnabled,
         platformMetadata = JSONObject().apply {
             put("os", "Android " + Build.VERSION.RELEASE)
             put("sdk", Build.VERSION.SDK_INT)
