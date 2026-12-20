@@ -17,9 +17,6 @@ import androidx.core.content.getSystemService
 import io.nekohasekai.libbox.SetupOptions
 import io.nekohasekai.libbox.setup
 import io.nekohasekai.sfa.bg.AppChangeReceiver
-import io.nekohasekai.sfa.bg.CrashReportManager
-import io.nekohasekai.sfa.bg.OOMReportManager
-import io.nekohasekai.sfa.bg.PowerReportManager
 import io.nekohasekai.sfa.constant.Bugs
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.utils.AppLanguage
@@ -85,9 +82,6 @@ class Application : Application() {
         workingDir?.let { return it }
         val dir = getExternalFilesDir(null) ?: return null
         dir.mkdirs()
-        CrashReportManager.install(dir, filesDir)
-        OOMReportManager.install(dir)
-        PowerReportManager.install(dir)
         workingDir = dir
         return dir
     }

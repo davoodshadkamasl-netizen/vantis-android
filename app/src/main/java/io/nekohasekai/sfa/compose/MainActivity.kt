@@ -91,9 +91,6 @@ import io.nekohasekai.libbox.parseRemoteProfileImportLink
 import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.bg.BoxService
-import io.nekohasekai.sfa.bg.CrashReportManager
-import io.nekohasekai.sfa.bg.OOMReportManager
-import io.nekohasekai.sfa.bg.PowerReportManager
 import io.nekohasekai.sfa.bg.ServiceConnection
 import io.nekohasekai.sfa.bg.ServiceNotification
 import io.nekohasekai.sfa.compat.WindowSizeClassCompat
@@ -891,17 +888,6 @@ class MainActivity :
                         }
                     }
                 }
-            }
-        }
-
-        val crashReportUnreadCount by CrashReportManager.unreadCount.collectAsState()
-        val oomReportUnreadCount by OOMReportManager.unreadCount.collectAsState()
-        val powerReportUnreadCount by PowerReportManager.unreadCount.collectAsState()
-        LaunchedEffect(Unit) {
-            withContext(Dispatchers.IO) {
-                CrashReportManager.refresh()
-                OOMReportManager.refresh()
-                PowerReportManager.refresh()
             }
         }
 

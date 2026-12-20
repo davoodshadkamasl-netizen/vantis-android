@@ -70,15 +70,6 @@ fun DashboardCardRenderer(
             }
         }
 
-        CardGroup.Debug -> {
-            if (uiState.isStatusVisible) {
-                DebugCard(
-                    memory = uiState.memory,
-                    goroutines = uiState.goroutines,
-                    modifier = modifier,
-                )
-            }
-        }
 
         CardGroup.Connections -> {
             if (uiState.trafficVisible) {

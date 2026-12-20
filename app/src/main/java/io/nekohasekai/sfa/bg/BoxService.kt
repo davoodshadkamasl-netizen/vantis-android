@@ -298,7 +298,6 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             DefaultNetworkMonitor.stop()
             closeCommandServer()
             discardPowerReportDraft()
-            PowerReportManager.refresh()
             Settings.startedByUser = false
             Settings.dataStore.flush()
             withContext(Dispatchers.Main) {

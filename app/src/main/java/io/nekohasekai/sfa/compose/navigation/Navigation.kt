@@ -23,11 +23,7 @@ import io.nekohasekai.sfa.compose.screen.dashboard.groups.GroupsViewModel
 import io.nekohasekai.sfa.compose.screen.log.LogScreen
 import io.nekohasekai.sfa.compose.screen.log.LogViewModel
 import io.nekohasekai.sfa.compose.screen.profile.EditProfileRoute
-import io.nekohasekai.sfa.compose.screen.profileoverride.PerAppProxyScreen
 import io.nekohasekai.sfa.compose.screen.settings.AppSettingsScreen
-import io.nekohasekai.sfa.compose.screen.settings.CoreSettingsScreen
-import io.nekohasekai.sfa.compose.screen.settings.ProfileOverrideScreen
-import io.nekohasekai.sfa.compose.screen.settings.ServiceSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.SettingsScreen
 import io.nekohasekai.sfa.compose.screen.tools.OutboundPickerScreen
 import io.nekohasekai.sfa.compose.screen.tools.VPNStatusViewModel
@@ -236,45 +232,9 @@ fun NavHost(
             AppSettingsScreen(navController = navController, serviceStatus = serviceStatus)
         }
 
-        composable(
-            route = "settings/core",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToRight,
-            popEnterTransition = slideInFromRight,
-            popExitTransition = slideOutToRight,
-        ) {
-            CoreSettingsScreen(navController = navController)
-        }
 
-        composable(
-            route = "settings/service",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            ServiceSettingsScreen(navController = navController, serviceStatus = serviceStatus)
-        }
 
-        composable(
-            route = "settings/profile_override",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            ProfileOverrideScreen(navController = navController, serviceStatus = serviceStatus)
-        }
 
-        composable(
-            route = "settings/profile_override/manage",
-            enterTransition = slideInFromRight,
-            exitTransition = slideOutToLeft,
-            popEnterTransition = slideInFromLeft,
-            popExitTransition = slideOutToRight,
-        ) {
-            PerAppProxyScreen(onBack = { navController.navigateUp() }, serviceStatus = serviceStatus)
-        }
 
     }
 }
