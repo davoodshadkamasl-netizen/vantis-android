@@ -1,0 +1,186 @@
+package io.nekohasekai.sfa.compose.screen.tools
+
+import android.os.Build
+import android.util.Base64
+import io.nekohasekai.libbox.checkConfig
+import io.nekohasekai.sfa.database.Profile
+import io.nekohasekai.sfa.database.ProfileManager
+import io.nekohasekai.sfa.database.TypedProfile
+import org.json.JSONArray
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import java.security.KeyPairGenerator
+import java.time.Instant
+import org.conscrypt.Conscrypt
+
+internal object WarpRegistration {
+    private const val REGISTRATION_URL = "https://api.cloudflareclient.com/v0a5641/reg"
+    private const val DEFAULT_ENDPOINT = "engage.cloudflareclient.com"
+    private const val DEFAULT_PORT = 2408
+    private const val CONNECT_TIMEOUT_MS = 15_000
+    private const val READ_TIMEOUT_MS = 15_000
+
+    suspend fun createAccount(
+        endpointInput: String,
+        portInput: String,
+    ): Long {
+        val endpoint = endpointInput.trim()
+        val port = portInput.toIntOrNull()
+        require(endpoint.isNotEmpty() && endpoint.length <= 253 && endpoint.none { it.isWhitespace() }) {
+            "invalid endpoint"
+        }
+        require(port != null && port in 1..65535) { "invalid port" }
+
+        if (!WarpAccountStore.hasAccount()) {
+            val keyPair = KeyPairGenerator.getInstance("X25519", Conscrypt.newProvider()).generateKeyPair()
+            val privateKeyBytes = keyPair.private.encoded.takeLast(32).toByteArray()
+            val publicKeyBytes = keyPair.public.encoded.takeLast(32).toByteArray()
+            require(privateKeyBytes.size == 32 && publicKeyBytes.size == 32) { "key generation failed" }
+
+            val privateKey = Base64.encodeToString(privateKeyBytes, Base64.NO_WRAP)
+            val publicKey = Base64.encodeToString(publicKeyBytes, Base64.NO_WRAP)
+            val registration = register(publicKey)
+            val profile = buildProfile(registration, privateKey, endpoint, port)
+            checkConfig(profile)
+
+            WarpAccountStore.save(
+                JSONObject()
+                    .put("device_id", registration.getString("id"))
+                    .put("account_id", registration.getJSONObject("account").getString("id"))
+                    .put("token", registration.getString("token"))
+                    .put("client_id", registration.getJSONObject("config").getString("client_id"))
+                    .put("private_key", privateKey)
+                    .put("public_key", publicKey)
+                    .put("profile", profile),
+            )
+        }
+
+        val profileConfig = WarpAccountStore.loadProfileConfig()
+        checkConfig(profileConfig)
+        val typed = TypedProfile().apply {
+            type = TypedProfile.Type.Local
+            path = WarpAccountStore.PROFILE_PATH
+        }
+        val profile = Profile(
+            name = "Cloudflare WARP",
+            typed = typed,
+            userOrder = ProfileManager.nextOrder(),
+        )
+        ProfileManager.create(profile, andSelect = true)
+        return profile.id
+    }
+
+    private fun register(publicKey: String): JSONObject {
+        var connection: HttpURLConnection? = null
+        try {
+            connection = (URL(REGISTRATION_URL).openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                doOutput = true
+                useCaches = false
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "application/json")
+                setRequestProperty("Content-Type", "application/json")
+                setRequestProperty("User-Agent", "Android")
+                setRequestProperty("CF-Client-Version", "a-6.38.9-5641")
+            }
+
+            val request = JSONObject()
+                .put("key", publicKey)
+                .put("key_type", "curve25519")
+                .put("tunnel_type", "wireguard")
+                .put("locale", "en_US")
+                .put("model", Build.MODEL.orEmpty())
+                .put("os_version", "Android " + Build.VERSION.RELEASE.orEmpty())
+                .put("type", "Android")
+                .put("tos", Instant.now().toString())
+                .put("serial_number", "")
+                .put("fcm_token", "")
+                .put("install_id", "")
+
+            connection.outputStream.use { output ->
+                output.write(request.toString().toByteArray(Charsets.UTF_8))
+            }
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
+                throw IllegalStateException("registration rejected")
+            }
+            val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
+            return JSONObject(body).also(::validateRegistration)
+        } catch (_: Exception) {
+            throw IllegalStateException("WARP account creation failed")
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun validateRegistration(response: JSONObject) {
+        val config = response.getJSONObject("config")
+        val account = response.getJSONObject("account")
+        require(response.getString("id").isNotBlank())
+        require(response.getString("token").isNotBlank())
+        require(account.getString("id").isNotBlank())
+        require(config.getString("client_id").isNotBlank())
+        val clientId = Base64.decode(config.getString("client_id"), Base64.DEFAULT)
+        require(clientId.size == 3)
+        val addresses = config.getJSONObject("interface").getJSONObject("addresses")
+        require(addresses.optString("v4").isNotBlank() || addresses.optString("v6").isNotBlank())
+        require(config.getJSONArray("peers").length() > 0)
+        require(config.getJSONArray("peers").getJSONObject(0).getString("public_key").isNotBlank())
+    }
+
+    private fun buildProfile(
+        registration: JSONObject,
+        privateKey: String,
+        endpoint: String,
+        port: Int,
+    ): String {
+        val config = registration.getJSONObject("config")
+        val addresses = config.getJSONObject("interface").getJSONObject("addresses")
+        val interfaceAddresses = JSONArray()
+        addresses.optString("v4").takeIf { it.isNotBlank() }?.let {
+            interfaceAddresses.put(if (it.contains("/")) it else "$it/32")
+        }
+        addresses.optString("v6").takeIf { it.isNotBlank() }?.let {
+            interfaceAddresses.put(if (it.contains("/")) it else "$it/128")
+        }
+
+        val peer = config.getJSONArray("peers").getJSONObject(0)
+        val clientId = Base64.decode(config.getString("client_id"), Base64.DEFAULT)
+        require(clientId.size == 3)
+        val reserved = JSONArray().apply { clientId.forEach { put(it.toInt() and 0xff) } }
+
+        val wireGuardPeer = JSONObject()
+            .put("address", endpoint)
+            .put("port", port)
+            .put("public_key", peer.getString("public_key"))
+            .put("allowed_ips", JSONArray(listOf("0.0.0.0/0", "::/0")))
+            .put("persistent_keepalive_interval", 25)
+            .put("reserved", reserved)
+
+        val wireGuardEndpoint = JSONObject()
+            .put("type", "wireguard")
+            .put("tag", "warp-wg")
+            .put("system", false)
+            .put("mtu", 1280)
+            .put("address", interfaceAddresses)
+            .put("private_key", privateKey)
+            .put("peers", JSONArray().put(wireGuardPeer))
+
+        val dnsServers = JSONArray()
+            .put(JSONObject().put("tag", "warp-dns-v4").put("type", "udp").put("server", "1.1.1.1").put("detour", "warp-wg"))
+            .put(JSONObject().put("tag", "warp-dns-v4-secondary").put("type", "udp").put("server", "1.0.0.1").put("detour", "warp-wg"))
+
+        return JSONObject()
+            .put("log", JSONObject().put("level", "warn"))
+            .put("dns", JSONObject().put("servers", dnsServers).put("final", "warp-dns-v4"))
+            .put("endpoints", JSONArray().put(wireGuardEndpoint))
+            .put("route", JSONObject().put("final", "warp-wg"))
+            .toString(2)
+    }
+
+    fun defaultEndpoint(): String = DEFAULT_ENDPOINT
+
+    fun defaultPort(): String = DEFAULT_PORT.toString()
+}
