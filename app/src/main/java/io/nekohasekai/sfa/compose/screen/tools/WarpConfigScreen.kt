@@ -13,6 +13,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -76,6 +77,11 @@ fun WarpConfigScreen(
         topBar = {
             TopAppBar(
                 title = { Text("Cloudflare WARP") },
+                navigationIcon = {
+                    TextButton(onClick = onNavigateBack) {
+                        Text("بازگشت")
+                    }
+                },
             )
         },
     ) { padding ->
@@ -198,7 +204,16 @@ fun WarpConfigScreen(
                 }
                 Button(
                     onClick = {
-                        WarpEndpointScanner.requestStart()
+                        val scanPort = port.toIntOrNull()
+                        val savedCandidate = if (
+                            WarpRegistration.isNumericIp(endpoint.trim()) &&
+                            scanPort != null && scanPort in 1..65535
+                        ) {
+                            WarpEndpointCandidate(endpoint.trim(), scanPort)
+                        } else {
+                            null
+                        }
+                        WarpEndpointScanner.requestStart(savedCandidate)
                         runCatching {
                             ContextCompat.startForegroundService(context,
                                 Intent(context, VPNService::class.java)
