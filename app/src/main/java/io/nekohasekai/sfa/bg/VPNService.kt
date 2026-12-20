@@ -29,7 +29,7 @@ class VPNService :
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == io.nekohasekai.sfa.constant.Action.WARP_ENDPOINT_SCAN) {
-            service.startWarpEndpointScan()
+            if (!service.startWarpEndpointScan()) stopSelf(startId)
             return START_NOT_STICKY
         }
         return service.onStartCommand()
