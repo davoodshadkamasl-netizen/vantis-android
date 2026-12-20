@@ -44,7 +44,7 @@ fun SelectableMessageDialog(title: String, message: String, onDismiss: () -> Uni
                     Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
                 },
             ) {
-                Text(stringResource(R.string.per_app_proxy_action_copy))
+                Text(stringResource(android.R.string.copy))
             }
         },
         confirmButton = {
