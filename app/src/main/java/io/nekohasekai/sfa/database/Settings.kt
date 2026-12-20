@@ -53,10 +53,6 @@ object Settings {
     var perAppProxyManagedMode by dataStore.boolean(SettingsKey.PER_APP_PROXY_MANAGED_MODE) { false }
     var perAppProxyManagedList by dataStore.stringSet(SettingsKey.PER_APP_PROXY_MANAGED_LIST) { emptySet() }
 
-    const val PACKAGE_QUERY_MODE_SHIZUKU = "SHIZUKU"
-    const val PACKAGE_QUERY_MODE_ROOT = "ROOT"
-    var perAppProxyPackageQueryMode by dataStore.string(SettingsKey.PER_APP_PROXY_PACKAGE_QUERY_MODE) { PACKAGE_QUERY_MODE_SHIZUKU }
-
     fun getEffectivePerAppProxyMode(): Int = if (perAppProxyManagedMode) {
         PER_APP_PROXY_EXCLUDE
     } else {
@@ -70,13 +66,6 @@ object Settings {
     }
 
     var allowBypass by dataStore.boolean(SettingsKey.ALLOW_BYPASS) { false }
-
-    var privilegeSettingsEnabled by dataStore.boolean(SettingsKey.PRIVILEGE_SETTINGS_ENABLED) { false }
-    var privilegeSettingsList by dataStore.stringSet(SettingsKey.PRIVILEGE_SETTINGS_LIST) { emptySet() }
-    var privilegeSettingsInterfaceRenameEnabled by dataStore.boolean(
-        SettingsKey.PRIVILEGE_SETTINGS_INTERFACE_RENAME_ENABLED,
-    ) { false }
-    var privilegeSettingsInterfacePrefix by dataStore.string(SettingsKey.PRIVILEGE_SETTINGS_INTERFACE_PREFIX) { "wlan" }
 
     var oomKillerEnabled by dataStore.boolean(SettingsKey.OOM_KILLER_ENABLED) { false }
     var oomKillerDisabled by dataStore.boolean(SettingsKey.OOM_KILLER_DISABLED) { true }

@@ -93,7 +93,6 @@ import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.clipboardText
 import io.nekohasekai.sfa.vendor.PackageQueryManager
-import io.nekohasekai.sfa.vendor.PrivilegedAccessRequiredException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -268,9 +267,6 @@ fun PerAppProxyScreen(
                             }
                         }.toSet()
                     LoadResult(mode, packageCaches, selectedUidSet)
-                } catch (_: PrivilegedAccessRequiredException) {
-                    loadError = context.getString(R.string.privileged_access_required)
-                    null
                 } catch (e: BadParcelableException) {
                     loadError = e.message
                     null

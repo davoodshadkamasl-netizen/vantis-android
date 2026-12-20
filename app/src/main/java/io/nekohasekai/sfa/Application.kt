@@ -24,10 +24,6 @@ import io.nekohasekai.sfa.constant.Bugs
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.utils.AppLanguage
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
-import io.nekohasekai.sfa.utils.HookModuleUpdateNotifier
-import io.nekohasekai.sfa.utils.HookStatusClient
-import io.nekohasekai.sfa.utils.PrivilegeSettingsClient
-import io.nekohasekai.sfa.vendor.PackageQueryManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -62,15 +58,11 @@ class Application : Application() {
         @Suppress("OPT_IN_USAGE")
         GlobalScope.launch(Dispatchers.IO) {
             Settings.dataStore.initialize()
-            HookStatusClient.register(this@Application)
-            PrivilegeSettingsClient.register(this@Application)
-            PackageQueryManager.registerListeners()
             runCatching {
                 setupLibbox()
             }.onFailure {
                 Log.w("Application", "setup libbox: ${it.message}")
             }
-            HookModuleUpdateNotifier.sync(this@Application)
         }
 
         registerReceiver(
