@@ -602,19 +602,7 @@ class MainActivity :
                         Text(stringResource(R.string.ok))
                     }
                 },
-                dismissButton =
-                if (!note.migrationLink.isNullOrBlank()) {
-                    {
-                        TextButton(onClick = {
-                            dashboardViewModel.sendGlobalEvent(UiEvent.OpenUrl(note.migrationLink))
-                            dashboardViewModel.dismissDeprecatedNote()
-                        }) {
-                            Text(stringResource(R.string.error_deprecated_documentation))
-                        }
-                    }
-                } else {
-                    null
-                },
+
             )
         }
 
