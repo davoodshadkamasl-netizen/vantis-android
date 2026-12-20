@@ -71,7 +71,8 @@ object WarpEndpointScanner {
     }
 
     fun onDebugMessage(message: String) {
-        if (message.contains("received handshake response", ignoreCase = true)) {
+        if (message.contains("received handshake response", ignoreCase = true) ||
+            message.contains("handshake response received", ignoreCase = true)) {
             handshakeSignal?.complete(Unit)
         }
     }
