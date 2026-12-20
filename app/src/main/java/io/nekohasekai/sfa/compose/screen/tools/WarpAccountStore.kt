@@ -17,7 +17,7 @@ import java.security.KeyStore
  */
 object WarpAccountStore {
     const val PROFILE_PATH = "warp-secure://account"
-    const val ENDPOINT_SCHEMA_VERSION = 3
+    const val ENDPOINT_SCHEMA_VERSION = 4
     const val CANONICAL_ENDPOINT = "162.159.192.1"
     const val CANONICAL_PORT = 2408
 
