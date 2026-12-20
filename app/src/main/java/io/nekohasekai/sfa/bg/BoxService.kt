@@ -311,7 +311,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                         checkNotNull(newStandaloneCommandClient()).use { client ->
                             client.startNetworkQualityTest(
                                 NetworkQualityDefaultConfigURL,
-                                "warp-wg",
+                                "",
                                 true,
                                 30,
                                 false,
