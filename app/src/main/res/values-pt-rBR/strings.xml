@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Editar perfil</string>
     <string name="title_edit_configuration">Editar configuração</string>
     <string name="title_groups">Grupos</string>
-    <string name="title_debug">Depuração</string>
     <string name="title_connections">Conexões</string>
     <string name="title_others">Outros</string>
     <string name="title_scan_result">Resultado da leitura</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Configurações de atualização</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Proxy por app</string>
-    <string name="per_app_proxy_mode">Modo de proxy</string>
-    <string name="per_app_proxy_mode_include">Incluir</string>
-    <string name="per_app_proxy_mode_include_description">Somente os apps selecionados passam pela VPN</string>
-    <string name="per_app_proxy_mode_exclude">Excluir</string>
-    <string name="per_app_proxy_mode_exclude_description">Os apps selecionados serão excluídos da VPN</string>
-    <string name="per_app_proxy_action_copy">Copiar</string>
-    <string name="per_app_proxy_action_copy_package_name">Nome do pacote</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Ordenar por</string>
-    <string name="per_app_proxy_sort_mode_name">Por nome</string>
-    <string name="per_app_proxy_sort_mode_package_name">Por nome do pacote</string>
-    <string name="per_app_proxy_sort_mode_uid">Por UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Por data de instalação</string>
-    <string name="per_app_proxy_sort_mode_update_time">Por data de atualização</string>
-    <string name="per_app_proxy_sort_mode_reverse">Inverter</string>
-    <string name="per_app_proxy_filter">Filtrar</string>
-    <string name="per_app_proxy_hide_system_apps">Ocultar apps do sistema</string>
-    <string name="per_app_proxy_hide_offline_apps">Ocultar apps sem acesso à rede</string>
-    <string name="per_app_proxy_hide_disabled_apps">Ocultar apps desativados</string>
-    <string name="per_app_proxy_select">Selecionar</string>
-    <string name="per_app_proxy_select_all">Selecionar tudo</string>
-    <string name="per_app_proxy_select_none">Desmarcar tudo</string>
-    <string name="per_app_proxy_backup">Backup</string>
-    <string name="per_app_proxy_import">Importar da área de transferência</string>
-    <string name="per_app_proxy_export">Exportar para a área de transferência</string>
-    <string name="per_app_proxy_scan">Verificar</string>
-    <string name="per_app_proxy_scan_china_apps">Apps chineses</string>
-    <string name="per_app_proxy_manage">Gerenciar</string>
     <string name="content_description_app_icon">Ícone do app</string>
-    <string name="per_app_proxy_managed_mode">Modo gerenciado</string>
-    <string name="per_app_proxy_managed_mode_description">Excluir automaticamente apps chineses</string>
-    <string name="per_app_proxy_package_query_mode">Modo</string>
-    <string name="per_app_proxy_shizuku_required">Quando instalado pela Play Store, o proxy por app requer o Shizuku. O Google Play se recusa a nos permitir usar a permissão QUERY_ALL_PACKAGES (embora não proíba outros apps semelhantes de usá-la), necessária para listar os apps.</string>
-    <string name="per_app_proxy_root_required">Quando instalado pela Play Store, o proxy por app requer ROOT. O Google Play se recusa a nos permitir usar a permissão QUERY_ALL_PACKAGES (embora não proíba outros apps semelhantes de usá-la), necessária para listar os apps.</string>
     <string name="privileged_access_required">É necessário acesso root ou Shizuku para obter a lista completa de apps</string>
 
     <!-- Permissions -->
