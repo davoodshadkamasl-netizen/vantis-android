@@ -265,7 +265,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                 excludePackage = (appList - Application.application.packageName).toList()
             }
         }
-        return OverrideOptions(Settings.autoRedirect, includePackage, excludePackage)
+        return OverrideOptions(false, includePackage, excludePackage)
     }
 
     override fun getSystemProxyStatus(): SystemProxyStatus =

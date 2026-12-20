@@ -1,7 +1,5 @@
 package io.nekohasekai.sfa.compose.screen.settings
 
-import android.content.Intent
-import android.net.Uri
 import android.os.BadParcelableException
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -19,10 +17,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AppShortcut
 import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Route
 import androidx.compose.material.icons.outlined.SmartToy
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -32,15 +27,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,14 +40,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.navigation.NavController
 import io.nekohasekai.sfa.R
-import io.nekohasekai.sfa.bg.RootClient
 import io.nekohasekai.sfa.compose.base.UiEvent
 import io.nekohasekai.sfa.compose.base.rememberApplyServiceChangeNotifier
 import io.nekohasekai.sfa.compose.screen.profileoverride.PerAppProxyScanner
@@ -65,7 +51,6 @@ import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.Settings
-import io.nekohasekai.sfa.vendor.PackageQueryManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -93,7 +78,6 @@ fun ProfileOverrideScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var autoRedirect by remember { mutableStateOf(Settings.autoRedirect) }
     var perAppProxyEnabled by remember { mutableStateOf(Settings.perAppProxyEnabled) }
     var managedModeEnabled by remember { mutableStateOf(Settings.perAppProxyManagedMode) }
     var isScanning by remember { mutableStateOf(false) }
@@ -117,79 +101,6 @@ fun ProfileOverrideScreen(
         }
     }
 
-    var showShizukuDialog by remember { mutableStateOf(false) }
-    var showRootDialog by remember { mutableStateOf(false) }
-    var showModeDialog by remember { mutableStateOf(false) }
-
-    val showModeSelector = PackageQueryManager.showModeSelector
-    var packageQueryMode by remember { mutableStateOf(Settings.perAppProxyPackageQueryMode) }
-    val useRootMode = packageQueryMode == Settings.PACKAGE_QUERY_MODE_ROOT
-
-    val isShizukuInstalled by PackageQueryManager.shizukuInstalled.collectAsState()
-    val isShizukuBinderReady by PackageQueryManager.shizukuBinderReady.collectAsState()
-    val isShizukuPermissionGranted by PackageQueryManager.shizukuPermissionGranted.collectAsState()
-    val isShizukuAvailable = isShizukuBinderReady && isShizukuPermissionGranted
-    var isShizukuStateInitialized by remember(showModeSelector) { mutableStateOf(!showModeSelector) }
-
-    DisposableEffect(showModeSelector) {
-        if (showModeSelector) {
-            isShizukuStateInitialized = false
-            PackageQueryManager.refreshShizukuState()
-            isShizukuStateInitialized = true
-        }
-        onDispose {
-            if (showModeSelector) {
-                isShizukuStateInitialized = false
-            }
-        }
-    }
-
-    val lifecycleOwner = LocalLifecycleOwner.current
-    DisposableEffect(lifecycleOwner, showModeSelector) {
-        if (!showModeSelector) return@DisposableEffect onDispose { }
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) {
-                PackageQueryManager.refreshShizukuState()
-            }
-        }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose {
-            lifecycleOwner.lifecycle.removeObserver(observer)
-        }
-    }
-
-    // Auto-disable per-app proxy if Shizuku authorization is revoked (only when using Shizuku mode)
-    LaunchedEffect(isShizukuAvailable, useRootMode, isShizukuStateInitialized, perAppProxyEnabled, showModeSelector) {
-        if (
-            showModeSelector &&
-            !useRootMode &&
-            isShizukuStateInitialized &&
-            perAppProxyEnabled &&
-            !PackageQueryManager.isShizukuAvailable()
-        ) {
-            perAppProxyEnabled = false
-            withContext(Dispatchers.IO) {
-                Settings.perAppProxyEnabled = false
-            }
-        }
-    }
-
-    // Auto-close dialog and enable feature when Shizuku becomes available
-    LaunchedEffect(isShizukuAvailable) {
-        if (showModeSelector && isShizukuAvailable && showShizukuDialog) {
-            showShizukuDialog = false
-            perAppProxyEnabled = true
-            withContext(Dispatchers.IO) {
-                Settings.perAppProxyEnabled = true
-            }
-            if (managedModeEnabled) {
-                scanAndSaveManagedList(shouldNotify = true)
-            } else {
-                notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-            }
-        }
-    }
-
     val scaffoldPadding = LocalScaffoldPadding.current
 
     Column(
@@ -203,86 +114,7 @@ fun ProfileOverrideScreen(
                 bottom = scaffoldPadding.calculateBottomPadding() + 8.dp,
             ),
     ) {
-        // Card 1: Auto Redirect
-        Card(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            colors =
-            CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
-        ) {
-            ListItem(
-                headlineContent = {
-                    Text(
-                        stringResource(R.string.auto_redirect),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                },
-                supportingContent = {
-                    Text(
-                        stringResource(R.string.auto_redirect_description),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                },
-                leadingContent = {
-                    Icon(
-                        imageVector = Icons.Outlined.Route,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                trailingContent = {
-                    Switch(
-                        checked = autoRedirect,
-                        onCheckedChange = { checked ->
-                            if (checked && !autoRedirect) {
-                                scope.launch {
-                                    val hasRoot = RootClient.checkRootAvailable()
-                                    if (hasRoot) {
-                                        autoRedirect = true
-                                        withContext(Dispatchers.IO) {
-                                            Settings.autoRedirect = true
-                                        }
-                                        notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                    } else {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(R.string.root_access_required),
-                                            Toast.LENGTH_LONG,
-                                        ).show()
-                                    }
-                                }
-                            } else if (!checked) {
-                                autoRedirect = false
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.autoRedirect = false
-                                    withContext(Dispatchers.Main) {
-                                        notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                    }
-                                }
-                            }
-                        },
-                    )
-                },
-                modifier = Modifier.clip(RoundedCornerShape(12.dp)),
-                colors =
-                ListItemDefaults.colors(
-                    containerColor = Color.Transparent,
-                ),
-            )
-        }
-
         // Section: Per-App Proxy
-        val canUsePerAppProxy = if (showModeSelector) {
-            if (useRootMode) true else isShizukuAvailable
-        } else {
-            true
-        }
 
         Text(
             text = stringResource(R.string.per_app_proxy),
@@ -302,64 +134,6 @@ fun ProfileOverrideScreen(
             ),
         ) {
             Column {
-                // Mode selector (only when privileged query is needed)
-                if (showModeSelector) {
-                    val modeEnabled = !perAppProxyEnabled
-                    val disabledAlpha = 0.38f
-                    ListItem(
-                        headlineContent = {
-                            Text(
-                                stringResource(R.string.per_app_proxy_package_query_mode),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = if (modeEnabled) {
-                                    Color.Unspecified
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-                                },
-                            )
-                        },
-                        supportingContent = {
-                            Text(
-                                if (useRootMode) "ROOT" else "Shizuku",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (modeEnabled) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = disabledAlpha)
-                                },
-                            )
-                        },
-                        leadingContent = {
-                            Icon(
-                                imageVector = Icons.Outlined.Tune,
-                                contentDescription = null,
-                                tint = if (modeEnabled) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-                                },
-                            )
-                        },
-                        trailingContent = {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
-                                contentDescription = null,
-                                tint = if (modeEnabled) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface.copy(alpha = disabledAlpha)
-                                },
-                            )
-                        },
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
-                            .clickable(enabled = modeEnabled) { showModeDialog = true },
-                        colors = ListItemDefaults.colors(
-                            containerColor = Color.Transparent,
-                        ),
-                    )
-                }
-
                 // Enabled toggle
                 ListItem(
                     headlineContent = {
@@ -379,25 +153,17 @@ fun ProfileOverrideScreen(
                         Switch(
                             checked = perAppProxyEnabled,
                             onCheckedChange = { checked ->
-                                if (checked && showModeSelector) {
-                                    if (useRootMode) {
-                                        showRootDialog = true
-                                    } else {
-                                        showShizukuDialog = true
-                                    }
-                                } else {
-                                    perAppProxyEnabled = checked
-                                    scope.launch(Dispatchers.IO) {
-                                        Settings.perAppProxyEnabled = checked
-                                        if (!checked || !managedModeEnabled) {
-                                            withContext(Dispatchers.Main) {
-                                                notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                            }
+                                perAppProxyEnabled = checked
+                                scope.launch(Dispatchers.IO) {
+                                    Settings.perAppProxyEnabled = checked
+                                    if (!checked || !managedModeEnabled) {
+                                        withContext(Dispatchers.Main) {
+                                            notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
                                         }
                                     }
-                                    if (checked && managedModeEnabled) {
-                                        scanAndSaveManagedList(shouldNotify = true)
-                                    }
+                                }
+                                if (checked && managedModeEnabled) {
+                                    scanAndSaveManagedList(shouldNotify = true)
                                 }
                             },
                             enabled = !isScanning,
@@ -405,9 +171,7 @@ fun ProfileOverrideScreen(
                     },
                     modifier =
                     Modifier.clip(
-                        if (showModeSelector) {
-                            RoundedCornerShape(0.dp)
-                        } else if (perAppProxyEnabled && canUsePerAppProxy) {
+                        if (perAppProxyEnabled) {
                             RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
                         } else {
                             RoundedCornerShape(12.dp)
@@ -419,7 +183,7 @@ fun ProfileOverrideScreen(
                     ),
                 )
 
-                if (perAppProxyEnabled && canUsePerAppProxy) {
+                if (perAppProxyEnabled) {
                     // Manage entry
                     val manageEnabled = !managedModeEnabled
                     val disabledAlpha = 0.38f
@@ -529,201 +293,5 @@ fun ProfileOverrideScreen(
             }
         }
 
-        // Shizuku dialog
-        if (showShizukuDialog) {
-            AlertDialog(
-                onDismissRequest = { showShizukuDialog = false },
-                title = {
-                    Text(stringResource(R.string.per_app_proxy))
-                },
-                text = {
-                    Text(stringResource(R.string.per_app_proxy_shizuku_required))
-                },
-                confirmButton = {
-                    when {
-                        isShizukuAvailable -> {
-                            TextButton(
-                                onClick = {
-                                    showShizukuDialog = false
-                                    perAppProxyEnabled = true
-                                    scope.launch(Dispatchers.IO) {
-                                        Settings.perAppProxyEnabled = true
-                                        if (!managedModeEnabled) {
-                                            withContext(Dispatchers.Main) {
-                                                notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                            }
-                                        }
-                                    }
-                                    if (managedModeEnabled) {
-                                        scanAndSaveManagedList(shouldNotify = true)
-                                    }
-                                },
-                            ) {
-                                Text(stringResource(R.string.ok))
-                            }
-                        }
-                        isShizukuBinderReady -> {
-                            TextButton(
-                                onClick = {
-                                    PackageQueryManager.requestShizukuPermission()
-                                },
-                            ) {
-                                Text(stringResource(R.string.request_shizuku))
-                            }
-                        }
-                        isShizukuInstalled -> {
-                            TextButton(
-                                onClick = {
-                                    showShizukuDialog = false
-                                    val intent = context.packageManager.getLaunchIntentForPackage("moe.shizuku.privileged.api")
-                                    if (intent != null) {
-                                        context.startActivity(intent)
-                                    }
-                                },
-                            ) {
-                                Text(stringResource(R.string.start_shizuku))
-                            }
-                        }
-                        else -> {
-                            TextButton(
-                                onClick = {
-                                    showShizukuDialog = false
-                                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://shizuku.rikka.app/"))
-                                    context.startActivity(intent)
-                                },
-                            ) {
-                                Text(stringResource(R.string.get_shizuku))
-                            }
-                        }
-                    }
-                },
-                dismissButton = {
-                    if (!isShizukuAvailable) {
-                        TextButton(
-                            onClick = { showShizukuDialog = false },
-                        ) {
-                            Text(stringResource(R.string.cancel))
-                        }
-                    }
-                },
-            )
-        }
-
-        // ROOT dialog
-        if (showRootDialog) {
-            AlertDialog(
-                onDismissRequest = { showRootDialog = false },
-                title = {
-                    Text(stringResource(R.string.per_app_proxy))
-                },
-                text = {
-                    Text(stringResource(R.string.per_app_proxy_root_required))
-                },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            scope.launch {
-                                val hasRoot = PackageQueryManager.checkRootAvailable()
-                                if (hasRoot) {
-                                    showRootDialog = false
-                                    perAppProxyEnabled = true
-                                    withContext(Dispatchers.IO) {
-                                        Settings.perAppProxyEnabled = true
-                                    }
-                                    if (managedModeEnabled) {
-                                        scanAndSaveManagedList(shouldNotify = true)
-                                    } else {
-                                        notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                    }
-                                } else {
-                                    showRootDialog = false
-                                    Toast.makeText(
-                                        context,
-                                        R.string.root_access_denied,
-                                        Toast.LENGTH_LONG,
-                                    ).show()
-                                }
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    TextButton(
-                        onClick = { showRootDialog = false },
-                    ) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                },
-            )
-        }
-
-        // Mode selection dialog
-        if (showModeDialog) {
-            AlertDialog(
-                onDismissRequest = { showModeDialog = false },
-                title = {
-                    Text(stringResource(R.string.per_app_proxy_package_query_mode))
-                },
-                text = {
-                    Column {
-                        ListItem(
-                            headlineContent = { Text("Shizuku") },
-                            leadingContent = {
-                                RadioButton(
-                                    selected = packageQueryMode == Settings.PACKAGE_QUERY_MODE_SHIZUKU,
-                                    onClick = null,
-                                )
-                            },
-                            modifier = Modifier.clickable {
-                                packageQueryMode = Settings.PACKAGE_QUERY_MODE_SHIZUKU
-                                PackageQueryManager.setQueryMode(Settings.PACKAGE_QUERY_MODE_SHIZUKU)
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.perAppProxyPackageQueryMode = Settings.PACKAGE_QUERY_MODE_SHIZUKU
-                                }
-                                if (
-                                    perAppProxyEnabled &&
-                                    isShizukuStateInitialized &&
-                                    !PackageQueryManager.isShizukuAvailable()
-                                ) {
-                                    perAppProxyEnabled = false
-                                    scope.launch(Dispatchers.IO) {
-                                        Settings.perAppProxyEnabled = false
-                                    }
-                                }
-                                notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                showModeDialog = false
-                            },
-                            colors = ListItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                            ),
-                        )
-                        ListItem(
-                            headlineContent = { Text("ROOT") },
-                            leadingContent = {
-                                RadioButton(
-                                    selected = packageQueryMode == Settings.PACKAGE_QUERY_MODE_ROOT,
-                                    onClick = null,
-                                )
-                            },
-                            modifier = Modifier.clickable {
-                                packageQueryMode = Settings.PACKAGE_QUERY_MODE_ROOT
-                                PackageQueryManager.setQueryMode(Settings.PACKAGE_QUERY_MODE_ROOT)
-                                scope.launch(Dispatchers.IO) {
-                                    Settings.perAppProxyPackageQueryMode = Settings.PACKAGE_QUERY_MODE_ROOT
-                                }
-                                notifyApplyChange(UiEvent.ApplyServiceChange.Mode.Reload)
-                                showModeDialog = false
-                            },
-                            colors = ListItemDefaults.colors(
-                                containerColor = Color.Transparent,
-                            ),
-                        )
-                    }
-                },
-                confirmButton = {},
-            )
-        }
     }
 }
