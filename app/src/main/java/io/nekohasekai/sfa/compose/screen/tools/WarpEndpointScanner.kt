@@ -67,6 +67,12 @@ object WarpEndpointScanner {
 
     fun candidatesForScan(): List<WarpEndpointCandidate> = scanCandidates
 
+    fun prioritizeCandidate(candidate: WarpEndpointCandidate) {
+        scanCandidates = (listOf(candidate) + scanCandidates)
+            .distinctBy { "${it.address}:${it.port}" }
+        _state.value = _state.value.copy(total = scanCandidates.size)
+    }
+
     fun beginAttempt(index: Int, candidate: WarpEndpointCandidate): CompletableDeferred<Unit> {
         val signal = CompletableDeferred<Unit>()
         handshakeSignal = signal
