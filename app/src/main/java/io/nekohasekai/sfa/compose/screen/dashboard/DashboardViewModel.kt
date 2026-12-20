@@ -652,7 +652,7 @@ class DashboardViewModel :
 
             order.addAll(newItems)
             val normalizedOrder = order.map(::cardGroupToString)
-            val savedNames = (0 until jsonArray.length()).map(jsonArray::getString)
+            val savedNames = (0 until jsonArray.length()).map { jsonArray.getString(it) }
             if (normalizedOrder != savedNames) saveItemOrder(order)
             order
         } catch (e: JSONException) {
