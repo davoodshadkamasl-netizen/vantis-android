@@ -56,7 +56,6 @@
     <string name="title_edit_profile">പ്രൊഫൈൽ എഡിറ്റ് ചെയ്യൂ</string>
     <string name="title_edit_configuration">കോൺഫിഗറേഷൻ എഡിറ്റ് ചെയ്യൂ</string>
     <string name="title_groups">ഗ്രൂപ്പുകൾ</string>
-    <string name="title_debug">ഡീബഗ്</string>
     <string name="title_connections">കണക്ഷനുകൾ</string>
     <string name="title_others">മറ്റുള്ളവ</string>
     <string name="title_scan_result">സ്കാൻ ഫലം</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">അപ്ഡേറ്റ് ക്രമീകരണം</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">ആപ്പ് തിരിച്ചുള്ള പ്രോക്സി</string>
-    <string name="per_app_proxy_mode">പ്രോക്സി മോഡ്</string>
-    <string name="per_app_proxy_mode_include">ഉൾപ്പെടുത്തൽ</string>
-    <string name="per_app_proxy_mode_include_description">തിരഞ്ഞെടുത്ത ആപ്പുകൾക്ക് മാത്രമേ VPN വഴി പോകാൻ അനുവാദമുള്ളൂ</string>
-    <string name="per_app_proxy_mode_exclude">ഒഴിവാക്കൽ</string>
-    <string name="per_app_proxy_mode_exclude_description">തിരഞ്ഞെടുത്ത ആപ്പുകളെ VPN-ൽ നിന്ന് ഒഴിവാക്കും</string>
-    <string name="per_app_proxy_action_copy">കോപ്പി</string>
-    <string name="per_app_proxy_action_copy_package_name">പാക്കേജ് നാമം</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">ക്രമീകരിക്കുന്ന രീതി</string>
-    <string name="per_app_proxy_sort_mode_name">പേര് അനുസരിച്ച്</string>
-    <string name="per_app_proxy_sort_mode_package_name">പാക്കേജ് നാമം അനുസരിച്ച്</string>
-    <string name="per_app_proxy_sort_mode_uid">UID അനുസരിച്ച്</string>
-    <string name="per_app_proxy_sort_mode_install_time">ഇൻസ്റ്റാൾ ചെയ്ത സമയം അനുസരിച്ച്</string>
-    <string name="per_app_proxy_sort_mode_update_time">അപ്ഡേറ്റ് ചെയ്ത സമയം അനുസരിച്ച്</string>
-    <string name="per_app_proxy_sort_mode_reverse">വിപരീതം</string>
-    <string name="per_app_proxy_filter">ഫിൽട്ടർ</string>
-    <string name="per_app_proxy_hide_system_apps">സിസ്റ്റം ആപ്പുകൾ മറയ്ക്കൂ</string>
-    <string name="per_app_proxy_hide_offline_apps">ഓഫ്‌ലൈൻ ആപ്പുകൾ മറയ്ക്കൂ</string>
-    <string name="per_app_proxy_hide_disabled_apps">പ്രവർത്തനരഹിതമാക്കിയ ആപ്പുകൾ മറയ്ക്കൂ</string>
-    <string name="per_app_proxy_select">തിരഞ്ഞെടുക്കൂ</string>
-    <string name="per_app_proxy_select_all">എല്ലാം തിരഞ്ഞെടുക്കൂ</string>
-    <string name="per_app_proxy_select_none">എല്ലാ തിരഞ്ഞെടുപ്പും മാറ്റൂ</string>
-    <string name="per_app_proxy_backup">ബാക്കപ്പ്</string>
-    <string name="per_app_proxy_import">ക്ലിപ്പ്ബോർഡിൽ നിന്ന് ഇംപോർട്ട് ചെയ്യൂ</string>
-    <string name="per_app_proxy_export">ക്ലിപ്പ്ബോർഡിലേക്ക് എക്സ്പോർട്ട് ചെയ്യൂ</string>
-    <string name="per_app_proxy_scan">സ്കാൻ ചെയ്യൂ</string>
-    <string name="per_app_proxy_scan_china_apps">ചൈനീസ് ആപ്പുകൾ</string>
-    <string name="per_app_proxy_manage">മാനേജ് ചെയ്യൂ</string>
     <string name="content_description_app_icon">ആപ്പ് ഐക്കൺ</string>
-    <string name="per_app_proxy_managed_mode">മാനേജ്ഡ് മോഡ്</string>
-    <string name="per_app_proxy_managed_mode_description">ചൈനീസ് ആപ്പുകൾ സ്വയമേവ ഒഴിവാക്കൂ</string>
-    <string name="per_app_proxy_package_query_mode">മോഡ്</string>
-    <string name="per_app_proxy_shizuku_required">Play Store-ൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്യുമ്പോൾ, ആപ്പ് തിരിച്ചുള്ള പ്രോക്സിക്ക് Shizuku ആവശ്യമാണ്. ആപ്പുകൾ ലിസ്റ്റ് ചെയ്യാൻ ആവശ്യമായ QUERY_ALL_PACKAGES അനുമതി ഉപയോഗിക്കാൻ Google Play ഞങ്ങളെ അനുവദിക്കുന്നില്ല (സമാനമായ മറ്റ് ആപ്പുകളെ അത് വിലക്കുന്നുമില്ല).</string>
-    <string name="per_app_proxy_root_required">Play Store-ൽ നിന്ന് ഇൻസ്റ്റാൾ ചെയ്യുമ്പോൾ, ആപ്പ് തിരിച്ചുള്ള പ്രോക്സിക്ക് ROOT ആവശ്യമാണ്. ആപ്പുകൾ ലിസ്റ്റ് ചെയ്യാൻ ആവശ്യമായ QUERY_ALL_PACKAGES അനുമതി ഉപയോഗിക്കാൻ Google Play ഞങ്ങളെ അനുവദിക്കുന്നില്ല (സമാനമായ മറ്റ് ആപ്പുകളെ അത് വിലക്കുന്നുമില്ല).</string>
     <string name="privileged_access_required">പൂർണ്ണമായ ആപ്പ് ലിസ്റ്റ് ലഭിക്കാൻ Root അല്ലെങ്കിൽ Shizuku ആക്സസ് ആവശ്യമാണ്</string>
 
     <!-- Permissions -->
