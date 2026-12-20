@@ -49,6 +49,7 @@ fun DashboardScreen(
     showStartFab: Boolean = false,
     showStatusBar: Boolean = false,
     onOpenNewProfile: (NewProfileArgs) -> Unit = {},
+    onOpenWarp: () -> Unit = {},
     viewModel: DashboardViewModel = viewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -69,6 +70,13 @@ fun DashboardScreen(
                         expanded = showOthersMenu,
                         onDismissRequest = { showOthersMenu = false },
                     ) {
+                        DropdownMenuItem(
+                            text = { Text("WARP") },
+                            onClick = {
+                                showOthersMenu = false
+                                onOpenWarp()
+                            },
+                        )
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.dashboard_items)) },
                             leadingIcon = {
