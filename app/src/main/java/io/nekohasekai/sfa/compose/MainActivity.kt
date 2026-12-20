@@ -409,7 +409,7 @@ class MainActivity :
             )
         }
 
-        val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true
+        val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true && currentRoute != "settings/warp"
         val isConnectionsDetail = currentRoute?.startsWith("connections/detail") == true
         val isProfileRoute = currentRoute?.startsWith("profile/") == true
         val isSubScreen = isSettingsSubScreen || isConnectionsDetail || isProfileRoute
