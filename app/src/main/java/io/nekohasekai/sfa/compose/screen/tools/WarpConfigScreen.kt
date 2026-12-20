@@ -28,7 +28,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.runtime.remember
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
@@ -165,7 +164,7 @@ fun WarpConfigScreen(
                                 }
                                 onProfileCreated(profileId)
                             } catch (error: Exception) {
-                                errorMessage = error.message ?: context.getString(R.string.warp_invalid_config)
+                                errorMessage = error.message ?: "کانفیگ WireGuard معتبر نیست."
                             } finally {
                                 isSaving = false
                             }
