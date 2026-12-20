@@ -25,11 +25,19 @@ internal object WarpRegistration {
     suspend fun createAccount(
         endpointInput: String,
         portInput: String,
+        forceNew: Boolean = false,
     ): Long {
         val endpoint = endpointInput.trim()
         val port = portInput.toIntOrNull()
         require(isNumericIp(endpoint)) { "فقط IP" }
         require(port != null && port in 1..65535) { "invalid port" }
+
+        if (forceNew) {
+            ProfileManager.list()
+                .filter { it.typed.path == WarpAccountStore.PROFILE_PATH }
+                .forEach { ProfileManager.delete(it) }
+            WarpAccountStore.clear()
+        }
 
         if (!WarpAccountStore.hasAccount()) {
             val keyPair = KeyPairGenerator.getInstance("X25519", Conscrypt.newProvider()).generateKeyPair()
@@ -49,6 +57,8 @@ internal object WarpRegistration {
                     .put("account_id", registration.getJSONObject("account").getString("id"))
                     .put("token", registration.getString("token"))
                     .put("client_id", registration.getJSONObject("config").getString("client_id"))
+                    .put("registration_enabled", if (registration.has("enabled")) registration.getBoolean("enabled") else JSONObject.NULL)
+                    .put("registration_warp_enabled", if (registration.has("warp_enabled")) registration.getBoolean("warp_enabled") else JSONObject.NULL)
                     .put("private_key", privateKey)
                     .put("public_key", publicKey)
                     .put("profile", profile),
@@ -140,7 +150,9 @@ internal object WarpRegistration {
         require(account.getString("id").isNotBlank())
         require(config.getString("client_id").isNotBlank())
         val clientId = Base64.decode(config.getString("client_id"), Base64.DEFAULT)
-        require(clientId.size == 3)
+        require(clientId.size >= 3)
+        if (response.has("enabled")) require(response.getBoolean("enabled"))
+        if (response.has("warp_enabled")) require(response.getBoolean("warp_enabled"))
         val addresses = config.getJSONObject("interface").getJSONObject("addresses")
         require(addresses.optString("v4").isNotBlank() || addresses.optString("v6").isNotBlank())
         require(config.getJSONArray("peers").length() > 0)
@@ -164,9 +176,7 @@ internal object WarpRegistration {
         }
 
         val peer = config.getJSONArray("peers").getJSONObject(0)
-        val clientId = Base64.decode(config.getString("client_id"), Base64.DEFAULT)
-        require(clientId.size == 3)
-        val reserved = JSONArray().apply { clientId.forEach { put(it.toInt() and 0xff) } }
+        val reserved = decodeReserved(config.getString("client_id"))
 
         val wireGuardPeer = JSONObject()
             .put("address", endpoint)
@@ -195,6 +205,14 @@ internal object WarpRegistration {
             .put("endpoints", JSONArray().put(wireGuardEndpoint))
             .put("route", JSONObject().put("final", "warp-wg"))
             .toString(2)
+    }
+
+    internal fun decodeReserved(clientId: String): JSONArray {
+        val decoded = Base64.decode(clientId, Base64.DEFAULT)
+        require(decoded.size >= 3) { "invalid WARP client_id" }
+        return JSONArray().apply {
+            for (index in 0 until 3) put(decoded[index].toInt() and 0xff)
+        }
     }
 
     fun defaultEndpoint(): String = DEFAULT_ENDPOINT
