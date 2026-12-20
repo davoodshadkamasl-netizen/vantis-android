@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -32,7 +31,6 @@ fun WarpConfigScreen(
     onNavigateBack: () -> Unit,
     onProfileCreated: (Long) -> Unit,
 ) {
-    val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var endpoint by remember { mutableStateOf(WarpRegistration.defaultEndpoint()) }
     var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
@@ -95,7 +93,7 @@ fun WarpConfigScreen(
                         scope.launch {
                             try {
                                 val profileId = withContext(Dispatchers.IO) {
-                                    WarpRegistration.createAccount(context, endpoint, port)
+                                    WarpRegistration.createAccount(endpoint, port)
                                 }
                                 onProfileCreated(profileId)
                             } catch (_: Exception) {
