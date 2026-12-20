@@ -51,14 +51,21 @@ object WarpEndpointScanner {
     @Volatile
     private var handshakeSignal: CompletableDeferred<Unit>? = null
 
-    fun requestStart() {
+    @Volatile
+    private var scanCandidates: List<WarpEndpointCandidate> = candidates
+
+    fun requestStart(firstCandidate: WarpEndpointCandidate? = null) {
         handshakeSignal = null
+        scanCandidates = (listOfNotNull(firstCandidate) + candidates)
+            .distinctBy { "${it.address}:${it.port}" }
         _state.value = WarpEndpointScanState(
             isScanning = true,
-            total = candidates.size,
+            total = scanCandidates.size,
             message = "آماده‌سازی اسکن endpointها",
         )
     }
+
+    fun candidatesForScan(): List<WarpEndpointCandidate> = scanCandidates
 
     fun beginAttempt(index: Int, candidate: WarpEndpointCandidate): CompletableDeferred<Unit> {
         val signal = CompletableDeferred<Unit>()
