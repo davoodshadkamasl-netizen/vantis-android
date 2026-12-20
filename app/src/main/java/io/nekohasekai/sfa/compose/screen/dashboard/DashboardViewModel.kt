@@ -38,7 +38,6 @@ enum class CardGroup(val pairGroup: CardPairGroup? = null) {
     ClashMode,
     UploadTraffic(CardPairGroup.Traffic),
     DownloadTraffic(CardPairGroup.Traffic),
-    Debug(CardPairGroup.Statistics),
     Connections(CardPairGroup.Statistics),
     Profiles,
 }
@@ -65,8 +64,6 @@ data class DashboardUiState(
     val updatingProfileId: Long? = null,
     val updatedProfileId: Long? = null,
     // Status
-    val memory: String = "",
-    val goroutines: String = "",
     val isStatusVisible: Boolean = false,
     // Traffic
     val trafficVisible: Boolean = false,
@@ -88,7 +85,6 @@ data class DashboardUiState(
             CardGroup.ClashMode,
             CardGroup.UploadTraffic,
             CardGroup.DownloadTraffic,
-            CardGroup.Debug,
             CardGroup.Connections,
             CardGroup.Profiles,
         ),
@@ -96,7 +92,6 @@ data class DashboardUiState(
         listOf(
             CardGroup.UploadTraffic,
             CardGroup.DownloadTraffic,
-            CardGroup.Debug,
             CardGroup.Connections,
             CardGroup.ClashMode,
             CardGroup.Profiles,
@@ -447,8 +442,6 @@ class DashboardViewModel :
                         serviceStartTime = null,
                         clashModeVisible = false,
                         trafficVisible = false,
-                        memory = "",
-                        goroutines = "",
                         connectionsIn = "0",
                         connectionsOut = "0",
                         uplink = "0 B/s",
@@ -509,8 +502,6 @@ class DashboardViewModel :
         viewModelScope.launch(Dispatchers.Main) {
             updateState {
                 copy(
-                    memory = "",
-                    goroutines = "",
                     isStatusVisible = false,
                 )
             }
@@ -529,8 +520,6 @@ class DashboardViewModel :
                 val newDownlinkTotal = formatBytes(status.downlinkTotal)
 
                 copy(
-                    memory = formatBytes(status.memory),
-                    goroutines = status.goroutines.toString(),
                     // Only set trafficVisible to true, never back to false from status updates
                     trafficVisible = if (status.trafficAvailable) true else trafficVisible,
                     connectionsCount = status.connectionsIn,
@@ -636,7 +625,6 @@ class DashboardViewModel :
     private fun getDefaultItemOrder() = listOf(
         CardGroup.UploadTraffic,
         CardGroup.DownloadTraffic,
-        CardGroup.Debug,
         CardGroup.Connections,
         CardGroup.ClashMode,
         CardGroup.Profiles,

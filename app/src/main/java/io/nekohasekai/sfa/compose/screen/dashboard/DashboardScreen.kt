@@ -276,7 +276,6 @@ fun isCardAvailableWhenServiceRunning(cardGroup: CardGroup, uiState: DashboardUi
     CardGroup.ClashMode -> uiState.clashModeVisible
     CardGroup.UploadTraffic -> uiState.trafficVisible
     CardGroup.DownloadTraffic -> uiState.trafficVisible
-    CardGroup.Debug -> true // Debug info is always available when service is running
     CardGroup.Connections -> uiState.trafficVisible
     CardGroup.Profiles -> true // This shouldn't be called for Profiles, but return true for safety
 }
