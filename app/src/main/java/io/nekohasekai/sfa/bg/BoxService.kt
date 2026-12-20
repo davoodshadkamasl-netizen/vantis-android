@@ -304,9 +304,9 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                     checkConfig(candidateConfig)
                     server.startOrReloadService(candidateConfig, overrideOptions())
 
-                    // Reuse sing-box's own network-quality probe with the WARP endpoint tag.
-                    // This generates traffic through warp-wg without depending on the app's
-                    // per-app VPN inclusion rules. The handshake log event is the success signal.
+                    // Reuse sing-box's own network-quality probe through the active default route.
+                    // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
+                    // inclusion rules. The handshake log event is the success signal.
                     val probe = async(Dispatchers.IO) {
                         checkNotNull(newStandaloneCommandClient()).use { client ->
                             client.startNetworkQualityTest(
