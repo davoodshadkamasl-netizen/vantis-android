@@ -23,21 +23,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.Alignment
@@ -46,7 +40,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -55,7 +48,6 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import io.nekohasekai.libbox.checkConfig
-import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.TypedProfile
@@ -75,7 +67,7 @@ fun WarpConfigScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.warp_title)) },
+                title = { Text("WARP") },
                 navigationIcon = {
                     IconButton(onClick = onNavigateBack) {
                         Icon(
@@ -109,7 +101,7 @@ fun WarpConfigScreen(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        text = stringResource(R.string.warp_description),
+                        text = "متن کامل فایل WireGuard با بخش‌های [Interface] و [Peer] را وارد کنید. کانفیگ به پروفایل محلی تبدیل می‌شود؛ موتور sing-box تغییر نمی‌کند.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -125,7 +117,7 @@ fun WarpConfigScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(340.dp),
-                label = { Text(stringResource(R.string.warp_config_label)) },
+                label = { Text("متن کانفیگ WireGuard") },
                 placeholder = { Text("[Interface]\\nPrivateKey = ...\\nAddress = ...\\nDNS = 1.1.1.1\\n\\n[Peer]\\nPublicKey = ...\\nAllowedIPs = 0.0.0.0/0, ::/0\\nEndpoint = host:2408") },
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
@@ -195,12 +187,12 @@ fun WarpConfigScreen(
                         color = MaterialTheme.colorScheme.onPrimary,
                     )
                 } else {
-                    Text(stringResource(R.string.warp_import_connect))
+                    Text("ذخیره و انتخاب پروفایل")
                 }
             }
 
             Text(
-                text = stringResource(R.string.warp_security_note),
+                text = "کلید خصوصی فقط در فضای داخلی VANTIS ذخیره می‌شود و به هیچ سرویس خارجی ارسال نمی‌شود. پس از ذخیره، از صفحه اصلی اتصال را شروع کنید.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
