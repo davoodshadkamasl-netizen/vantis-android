@@ -51,6 +51,7 @@ internal object WarpRegistration {
                     .put("token", registration.getString("token"))
                     .put("client_id", registration.getJSONObject("config").getString("client_id"))
                     .put("private_key", privateKey)
+                    .put("public_key", publicKey)
                     .put("profile", profile),
             )
         }
