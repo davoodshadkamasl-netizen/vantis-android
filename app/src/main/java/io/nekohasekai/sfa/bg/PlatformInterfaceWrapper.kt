@@ -296,19 +296,34 @@ interface PlatformInterfaceWrapper : PlatformInterface {
         }
     }
 
-    private fun buildBasicEnvironment(sshEnv: Array<out String>?, shell: String, home: String, term: String?): Array<String> {
-    val env = mutableMapOf<String, String>()
-    sshEnv?.forEach { entry -> val idx = entry.indexOf('='); if (idx > 0) env[entry.substring(0, idx)] = entry.substring(idx + 1) }
-    env["HOME"] = home
-    env["PATH"] = "/system/bin:/system/xbin:/vendor/bin"
-    env["SHELL"] = shell
-    env["TMPDIR"] = "/data/local/tmp"
-    if (!term.isNullOrEmpty()) env["TERM"] = term
-    val names = arrayOf("ANDROID_ASSETS", "ANDROID_DATA", "ANDROID_ROOT", "ANDROID_STORAGE", "EXTERNAL_STORAGE", "ASEC_MOUNTPOINT", "LOOP_MOUNTPOINT", "ANDROID_RUNTIME_ROOT", "ANDROID_ART_ROOT", "ANDROID_I18N_ROOT", "ANDROID_TZDATA_ROOT", "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH", "SYSTEMSERVERCLASSPATH")
-    names.forEach { name -> System.getenv(name)?.let { env[name] = it } }
-    return env.map { (key, value) -> "$key=$value" }.toTypedArray()
-}
-private fun InterfaceAddress.toPrefix(): String = if (address is Inet6Address) {
+    private fun buildBasicEnvironment(
+        sshEnv: Array<out String>?,
+        shell: String,
+        home: String,
+        term: String?,
+    ): Array<String> {
+        val env = mutableMapOf<String, String>()
+        sshEnv?.forEach { entry ->
+            val index = entry.indexOf('=')
+            if (index > 0) env[entry.substring(0, index)] = entry.substring(index + 1)
+        }
+        env["HOME"] = home
+        env["PATH"] = "/system/bin:/system/xbin:/vendor/bin"
+        env["SHELL"] = shell
+        env["TMPDIR"] = "/data/local/tmp"
+        if (!term.isNullOrEmpty()) env["TERM"] = term
+        val names = arrayOf(
+            "ANDROID_ASSETS", "ANDROID_DATA", "ANDROID_ROOT", "ANDROID_STORAGE",
+            "EXTERNAL_STORAGE", "ASEC_MOUNTPOINT", "LOOP_MOUNTPOINT",
+            "ANDROID_RUNTIME_ROOT", "ANDROID_ART_ROOT", "ANDROID_I18N_ROOT",
+            "ANDROID_TZDATA_ROOT", "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH",
+            "SYSTEMSERVERCLASSPATH",
+        )
+        names.forEach { name -> System.getenv(name)?.let { env[name] = it } }
+        return env.map { (key, value) -> "$key=$value" }.toTypedArray()
+    }
+
+    private fun InterfaceAddress.toPrefix(): String = if (address is Inet6Address) {
         "${Inet6Address.getByAddress(address.address).hostAddress}/$networkPrefixLength"
     } else {
         "${address.hostAddress}/$networkPrefixLength"
