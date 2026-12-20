@@ -22,6 +22,11 @@ import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.Notification
 import io.nekohasekai.libbox.OverrideOptions
+import io.nekohasekai.libbox.NetworkQualityDefaultConfigURL
+import io.nekohasekai.libbox.NetworkQualityProgress
+import io.nekohasekai.libbox.NetworkQualityResult
+import io.nekohasekai.libbox.NetworkQualityTestHandler
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.SystemProxyStatus
 import io.nekohasekai.libbox.checkConfig
@@ -55,10 +60,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
-import java.net.InetAddress
-import java.net.InetSocketAddress
-import java.net.Socket
-import java.net.SocketTimeoutException
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
     companion object {
@@ -303,25 +304,31 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                     checkConfig(candidateConfig)
                     server.startOrReloadService(candidateConfig, overrideOptions())
 
-                    // A TCP connect to a fixed numeric Cloudflare resolver IP generates traffic
-                    // through the selected WARP endpoint. Success is counted only when sing-box
-                    // also reports an actual WireGuard handshake response.
+                    // Reuse sing-box's own network-quality probe with the WARP endpoint tag.
+                    // This generates traffic through warp-wg without depending on the app's
+                    // per-app VPN inclusion rules. The handshake log event is the success signal.
                     val probe = async(Dispatchers.IO) {
-                        Socket().use { socket ->
-                            socket.connect(
-                                InetSocketAddress(
-                                    InetAddress.getByAddress(byteArrayOf(1, 1, 1, 1)),
-                                    443,
-                                ),
-                                3_500,
+                        checkNotNull(newStandaloneCommandClient()).use { client ->
+                            client.startNetworkQualityTest(
+                                NetworkQualityDefaultConfigURL,
+                                "warp-wg",
+                                true,
+                                30,
+                                false,
+                                object : NetworkQualityTestHandler {
+                                    override fun onProgress(progress: NetworkQualityProgress) = Unit
+                                    override fun onResult(result: NetworkQualityResult) = Unit
+                                    override fun onError(message: String) = Unit
+                                },
                             )
                         }
                     }
+                    val probeResult = runCatching { probe.await() }
                     val handshakeReceived = withTimeoutOrNull(4_000) {
                         handshakeSignal.await()
                         true
                     } ?: false
-                    val probeResult = runCatching { probe.await() }
+                    probeResult.getOrNull()?.use { it.goClose() }
 
                     if (handshakeReceived) {
                         WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
@@ -330,12 +337,10 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                     }
 
                     val probeError = probeResult.exceptionOrNull()
-                    if (probeError is SocketTimeoutException) {
-                        WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
-                    } else if (probeError != null) {
+                    if (probeError != null) {
                         WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
                     } else {
-                        WarpEndpointScanner.record(candidate, "خطا", "اتصال TCP برقرار شد، اما پاسخ handshake در لاگ دیده نشد")
+                        WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
                     }
                 } catch (e: Exception) {
                     WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
