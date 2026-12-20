@@ -5,11 +5,11 @@ import android.security.keystore.KeyProperties
 import android.util.Base64
 import io.nekohasekai.sfa.Application
 import org.json.JSONObject
-import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
+import java.security.KeyStore
 
 /**
  * WARP credentials and the sing-box profile are encrypted at rest.
@@ -40,13 +40,30 @@ object WarpAccountStore {
     }
 
     @Synchronized
-    fun loadProfileConfig(): String {
+    fun loadProfileConfig(): String = loadPayload().getString("profile")
+
+    @Synchronized
+    fun updateProfileEndpoint(endpoint: String, port: Int) {
+        val payload = loadPayload()
+        val profile = JSONObject(payload.getString("profile"))
+        val endpoints = profile.getJSONArray("endpoints")
+        val peers = endpoints.getJSONObject(0).getJSONArray("peers")
+        require(peers.length() > 0) { "WARP peer missing" }
+        peers.getJSONObject(0)
+            .put("address", endpoint)
+            .put("port", port)
+        payload.put("profile", profile.toString(2))
+        save(payload)
+    }
+
+    @Synchronized
+    private fun loadPayload(): JSONObject {
         try {
             val stored = Application.application.getSharedPreferences(PREFS, 0)
                 .getString(PAYLOAD, null) ?: error("missing")
             val decoded = Base64.decode(stored, Base64.NO_WRAP)
             val plain = decrypt(decoded)
-            return JSONObject(String(plain, Charsets.UTF_8)).getString("profile")
+            return JSONObject(String(plain, Charsets.UTF_8))
         } catch (_: Exception) {
             throw IllegalStateException("WARP profile is unavailable")
         }
