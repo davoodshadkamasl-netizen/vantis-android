@@ -17,9 +17,9 @@ import java.security.KeyStore
  */
 object WarpAccountStore {
     const val PROFILE_PATH = "warp-secure://account"
-    const val ENDPOINT_SCHEMA_VERSION = 4
-    const val CANONICAL_ENDPOINT = "162.159.192.1"
-    const val CANONICAL_PORT = 2408
+    const val ENDPOINT_SCHEMA_VERSION = 5
+    const val CANONICAL_ENDPOINT = "8.39.204.7"
+    const val CANONICAL_PORT = 7152
 
     private const val PREFS = "warp_secure_store"
     private const val PAYLOAD = "encrypted_payload"
@@ -50,8 +50,8 @@ object WarpAccountStore {
 
     /**
      * Migrate legacy account payloads when the profile is actually consumed by libbox,
-     * not only when the settings screen happens to open. Schema v3 supersedes v2
-     * because the previous build could write v2 while retaining a stale endpoint.
+     * not only when the settings screen happens to open. Schema v5 deliberately replaces the previous canonical endpoint and port
+     * for existing accounts.
      */
     @Synchronized
     private fun ensureCanonicalEndpoint() {
