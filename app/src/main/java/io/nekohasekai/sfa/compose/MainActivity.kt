@@ -161,6 +161,10 @@ class MainActivity :
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (intent?.action != Intent.ACTION_MAIN) {
+            finish()
+            return
+        }
         AppLanguage.applyCoreLocale(this)
         enableEdgeToEdge()
 
@@ -342,15 +346,6 @@ class MainActivity :
         // Connections Sheet state
         var showConnectionsSheet by remember { mutableStateOf(false) }
 
-        // Error dialog state for UiEvent.ShowError
-        val pendingIntentError = pendingIntentErrorMessage
-        LaunchedEffect(pendingIntentError) {
-            if (pendingIntentError != null) {
-                errorMessage = pendingIntentError
-                showErrorDialog = true
-                pendingIntentErrorMessage = null
-            }
-        }
         val topBarState = remember { mutableStateOf(emptyList<TopBarEntry>()) }
         val topBarController = remember { TopBarController(topBarState) }
         val topBarOverride = topBarState.value.lastOrNull()?.content
@@ -515,10 +510,6 @@ class MainActivity :
                     is UiEvent.ErrorMessage -> {
                         errorMessage = event.message
                         showErrorDialog = true
-                    }
-
-                    is UiEvent.OpenUrl -> {
-                        this@MainActivity.launchCustomTab(event.url)
                     }
 
                     is UiEvent.RequestStartService -> {
