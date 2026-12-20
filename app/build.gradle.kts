@@ -202,7 +202,6 @@ dependencies {
     val lifecycleVersion24 = "2.11.1"
     val roomVersion24 = "2.8.5"
     val cameraVersion24 = "1.7.0"
-    val browserVersion24 = "1.10.0"
     val webkitVersion24 = "1.18.0"
     val coreVersion24 = "1.19.1"
     val materialVersion24 = "1.14.0"
@@ -213,7 +212,6 @@ dependencies {
     val lifecycleVersion21 = "2.9.4"
     val roomVersion21 = "2.7.2"
     val cameraVersion21 = "1.4.2"
-    val browserVersion21 = "1.9.0"
     val webkitVersion21 = "1.14.0"
     val coreVersion21 = "1.17.0"
     val materialVersion21 = "1.13.0"
@@ -241,7 +239,6 @@ dependencies {
     "playImplementation"("androidx.camera:camera-view:$cameraVersion24")
     "playImplementation"("androidx.camera:camera-lifecycle:$cameraVersion24")
     "playImplementation"("androidx.camera:camera-camera2:$cameraVersion24")
-    "playImplementation"("androidx.browser:browser:$browserVersion24")
     "playImplementation"("androidx.webkit:webkit:$webkitVersion24")
     "playImplementation"("androidx.core:core-ktx:$coreVersion24")
     "playImplementation"("com.google.android.material:material:$materialVersion24")
@@ -259,7 +256,6 @@ dependencies {
     "otherImplementation"("androidx.camera:camera-view:$cameraVersion24")
     "otherImplementation"("androidx.camera:camera-lifecycle:$cameraVersion24")
     "otherImplementation"("androidx.camera:camera-camera2:$cameraVersion24")
-    "otherImplementation"("androidx.browser:browser:$browserVersion24")
     "otherImplementation"("androidx.webkit:webkit:$webkitVersion24")
     "otherImplementation"("androidx.core:core-ktx:$coreVersion24")
     "otherImplementation"("com.google.android.material:material:$materialVersion24")
@@ -277,7 +273,6 @@ dependencies {
     "otherLegacyImplementation"("androidx.camera:camera-view:$cameraVersion21")
     "otherLegacyImplementation"("androidx.camera:camera-lifecycle:$cameraVersion21")
     "otherLegacyImplementation"("androidx.camera:camera-camera2:$cameraVersion21")
-    "otherLegacyImplementation"("androidx.browser:browser:$browserVersion21")
     "otherLegacyImplementation"("androidx.webkit:webkit:$webkitVersion21")
     "otherLegacyImplementation"("androidx.core:core-ktx:$coreVersion21")
     "otherLegacyImplementation"("com.google.android.material:material:$materialVersion21")
