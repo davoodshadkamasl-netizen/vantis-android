@@ -2,9 +2,7 @@ package io.nekohasekai.sfa.compose
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.ContentResolver
 import android.content.Intent
-import android.net.Uri
 import android.net.VpnService
 import android.os.Build
 import android.os.Bundle
@@ -72,9 +70,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -87,7 +83,6 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import io.nekohasekai.libbox.newStandaloneCommandClient
-import io.nekohasekai.libbox.parseRemoteProfileImportLink
 import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.bg.BoxService
@@ -106,7 +101,6 @@ import io.nekohasekai.sfa.compose.navigation.NewProfileArgs
 import io.nekohasekai.sfa.compose.navigation.ProfileRoutes
 import io.nekohasekai.sfa.compose.navigation.Screen
 import io.nekohasekai.sfa.compose.navigation.bottomNavigationScreens
-import io.nekohasekai.sfa.compose.screen.configuration.ProfileImportHandler
 import io.nekohasekai.sfa.compose.screen.connections.ConnectionDetailsScreen
 import io.nekohasekai.sfa.compose.screen.connections.ConnectionsPage
 import io.nekohasekai.sfa.compose.screen.connections.ConnectionsViewModel
@@ -141,42 +135,15 @@ class MainActivity :
     private lateinit var dashboardViewModel: DashboardViewModel
     private var currentServiceStatus by mutableStateOf(Status.Stopped)
     private var currentAlert by mutableStateOf<Pair<Alert, String?>?>(null)
-    private var showLocationPermissionDialog by mutableStateOf(false)
-    private var showBackgroundLocationDialog by mutableStateOf(false)
     private var showLocalNetworkPermissionDialog by mutableStateOf(false)
     private var notificationPermissionRequested = false
-    private var showImportProfileDialog by mutableStateOf(false)
-    private var pendingImportProfile by mutableStateOf<Triple<String, String, String>?>(null)
-    private var showImportLocalProfileDialog by mutableStateOf(false)
-    private var pendingImportLocalProfileName by mutableStateOf<String?>(null)
-    private var pendingImportLocalProfileUri by mutableStateOf<Uri?>(null)
     private var newProfileArgs by mutableStateOf(NewProfileArgs())
-    private var parseImportLocalProfileJob: Job? = null
-    private var pendingIntentErrorMessage by mutableStateOf<String?>(null)
 
     private val notificationPermissionLauncher =
         registerForActivityResult(
             ActivityResultContracts.RequestPermission(),
         ) {
             startService()
-        }
-
-    private val locationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-            if (it) {
-                if (it && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    requestBackgroundLocationPermission()
-                } else {
-                    startService()
-                }
-            }
-        }
-
-    private val backgroundLocationPermissionLauncher =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-            if (it) {
-                startService()
-            }
         }
 
     private val localNetworkPermissionLauncher =
@@ -214,8 +181,6 @@ class MainActivity :
             Settings.dataStore.initialize()
             connection.reconnect()
 
-            handleIntent(intent)
-
             setContent {
                 Theme {
                     App()
@@ -226,52 +191,11 @@ class MainActivity :
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        handleIntent(intent)
     }
 
     private fun handleIntent(intent: Intent?) {
-        if (intent == null) {
-            return
-        }
-        val uri = intent.data ?: return
-        if (intent.action == Action.OPEN_URL) {
-            launchCustomTab(uri.toString())
-            return
-        }
-        if (uri.scheme == "sing-box" && uri.host == "import-remote-profile") {
-            try {
-                val profile = parseRemoteProfileImportLink(uri.toString())
-                pendingImportProfile = Triple(profile.name, profile.host, profile.url)
-                showImportProfileDialog = true
-            } catch (e: Exception) {
-                pendingIntentErrorMessage = e.message ?: getString(R.string.error_parse_profile_link)
-            }
-            return
-        }
-
-        if (intent.action == Intent.ACTION_VIEW &&
-            (uri.scheme == ContentResolver.SCHEME_CONTENT || uri.scheme == ContentResolver.SCHEME_FILE)
-        ) {
-            parseImportLocalProfileJob?.cancel()
-            parseImportLocalProfileJob =
-                lifecycleScope.launch(Dispatchers.IO) {
-                    val importHandler = ProfileImportHandler(this@MainActivity)
-                    when (val result = importHandler.parseUri(uri)) {
-                        is ProfileImportHandler.UriParseResult.Success -> {
-                            withContext(Dispatchers.Main) {
-                                pendingImportLocalProfileName = result.name
-                                pendingImportLocalProfileUri = uri
-                                showImportLocalProfileDialog = true
-                            }
-                        }
-
-                        is ProfileImportHandler.UriParseResult.Error -> {
-                            withContext(Dispatchers.Main) {
-                                pendingIntentErrorMessage = result.message
-                            }
-                        }
-                    }
-                }
+        if (intent?.action == Action.OPEN_URL) {
+            intent.data?.let { launchCustomTab(it.toString()) }
         }
     }
 
@@ -333,7 +257,6 @@ class MainActivity :
         val currentDestination = navBackStackEntry?.destination
         val currentRoute = currentDestination?.route
         val scope = rememberCoroutineScope()
-        val importHandler = remember { ProfileImportHandler(this@MainActivity) }
 
         val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
         val useNavigationRail =
@@ -468,110 +391,11 @@ class MainActivity :
             )
         }
 
-        // Handle location permission dialogs
-        if (showLocationPermissionDialog) {
-            LocationPermissionDialog(onConfirm = {
-                showLocationPermissionDialog = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                    locationPermissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
-                }
-            }, onDismiss = { showLocationPermissionDialog = false })
-        }
-
-        if (showBackgroundLocationDialog) {
-            BackgroundLocationPermissionDialog(onConfirm = {
-                showBackgroundLocationDialog = false
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                    backgroundLocationPermissionLauncher.launch(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
-                }
-            }, onDismiss = { showBackgroundLocationDialog = false })
-        }
-
         if (showLocalNetworkPermissionDialog) {
             LocalNetworkPermissionDialog(onConfirm = {
                 showLocalNetworkPermissionDialog = false
                 localNetworkPermissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }, onDismiss = { showLocalNetworkPermissionDialog = false })
-        }
-
-        // Handle import remote profile dialog
-        if (showImportProfileDialog && pendingImportProfile != null) {
-            val (name, host, url) = pendingImportProfile!!
-            AlertDialog(
-                onDismissRequest = {
-                    showImportProfileDialog = false
-                    pendingImportProfile = null
-                },
-                title = { Text(stringResource(R.string.import_remote_profile)) },
-                text = { Text(stringResource(R.string.import_remote_profile_message, name, host)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        openNewProfile(
-                            NewProfileArgs(
-                                importName = name,
-                                importUrl = url,
-                            ),
-                        )
-                        showImportProfileDialog = false
-                        pendingImportProfile = null
-                    }) {
-                        Text(stringResource(R.string.ok))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showImportProfileDialog = false
-                        pendingImportProfile = null
-                    }) {
-                        Text(stringResource(android.R.string.cancel))
-                    }
-                },
-            )
-        }
-
-        if (showImportLocalProfileDialog && pendingImportLocalProfileUri != null && pendingImportLocalProfileName != null) {
-            val importName = pendingImportLocalProfileName!!
-            val importUri = pendingImportLocalProfileUri!!
-            AlertDialog(
-                onDismissRequest = {
-                    showImportLocalProfileDialog = false
-                    pendingImportLocalProfileName = null
-                    pendingImportLocalProfileUri = null
-                },
-                title = { Text(stringResource(R.string.import_profile_confirm_title)) },
-                text = { Text(stringResource(R.string.import_profile_confirm_message, importName)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showImportLocalProfileDialog = false
-                        pendingImportLocalProfileName = null
-                        pendingImportLocalProfileUri = null
-                        scope.launch {
-                            when (val result = importHandler.importFromUri(importUri)) {
-                                is ProfileImportHandler.ImportResult.Success -> {
-                                    navController.navigate(ProfileRoutes.editProfile(result.profile.id)) {
-                                        launchSingleTop = true
-                                    }
-                                }
-                                is ProfileImportHandler.ImportResult.Error -> {
-                                    errorMessage = result.message
-                                    showErrorDialog = true
-                                }
-                            }
-                        }
-                    }) {
-                        Text(stringResource(R.string.import_action))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = {
-                        showImportLocalProfileDialog = false
-                        pendingImportLocalProfileName = null
-                        pendingImportLocalProfileUri = null
-                    }) {
-                        Text(stringResource(R.string.cancel))
-                    }
-                },
-            )
         }
 
         // Initialize the dashboard view model and store reference
@@ -1117,33 +941,7 @@ class MainActivity :
     }
 
     override fun onServiceAlert(type: Alert, message: String?) {
-        when (type) {
-            Alert.RequestLocationPermission -> {
-                return requestLocationPermission()
-            }
-
-            else -> {
-                currentAlert = Pair(type, message)
-            }
-        }
-    }
-
-    private fun requestLocationPermission() {
-        if (!hasPermission(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            requestFineLocationPermission()
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            requestBackgroundLocationPermission()
-        }
-    }
-
-    private fun requestFineLocationPermission() {
-        // Show location permission dialog in Compose UI
-        showLocationPermissionDialog = true
-    }
-
-    private fun requestBackgroundLocationPermission() {
-        // Show background location permission dialog in Compose UI
-        showBackgroundLocationDialog = true
+        currentAlert = Pair(type, message)
     }
 
     private suspend fun restartServiceForApplyChange() {
@@ -1201,44 +999,6 @@ class MainActivity :
             confirmButton = {
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(R.string.ok))
-                }
-            },
-        )
-    }
-
-    @Composable
-    private fun LocationPermissionDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.location_permission_title)) },
-            text = { Text(AnnotatedString.fromHtml(stringResource(R.string.location_permission_description))) },
-            confirmButton = {
-                TextButton(onClick = onConfirm) {
-                    Text(stringResource(R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.no_thanks))
-                }
-            },
-        )
-    }
-
-    @Composable
-    private fun BackgroundLocationPermissionDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = { Text(stringResource(R.string.location_permission_title)) },
-            text = { Text(AnnotatedString.fromHtml(stringResource(R.string.location_permission_background_description))) },
-            confirmButton = {
-                TextButton(onClick = onConfirm) {
-                    Text(stringResource(R.string.ok))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = onDismiss) {
-                    Text(stringResource(R.string.no_thanks))
                 }
             },
         )
