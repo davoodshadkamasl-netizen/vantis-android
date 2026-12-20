@@ -68,6 +68,22 @@ fun SettingsScreen(navController: NavController) {
         ) {
             Column {
                 ListItem(
+                    headlineContent = { Text("WARP", style = MaterialTheme.typography.bodyLarge) },
+                    supportingContent = { Text("وارد کردن کانفیگ WireGuard") },
+                    leadingContent = {
+                        Icon(
+                            imageVector = Icons.Outlined.Info,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp))
+                        .clickable { navController.navigate("settings/warp") },
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                )
+
+                ListItem(
                     headlineContent = {
                         Text(
                             stringResource(R.string.title_app_settings),
