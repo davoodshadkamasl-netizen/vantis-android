@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,12 @@ fun WarpConfigScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val scanState by WarpEndpointScanner.state.collectAsState()
+    LaunchedEffect(scanState.selected) {
+        scanState.selected?.let {
+            endpoint = it.address
+            port = it.port.toString()
+        }
+    }
     var endpoint by remember { mutableStateOf(WarpRegistration.defaultEndpoint()) }
     var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
     var isSaving by remember { mutableStateOf(false) }
