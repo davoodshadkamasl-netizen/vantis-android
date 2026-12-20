@@ -167,7 +167,6 @@ fun DashboardSettingsBottomSheet(
                                 CardGroup.ClashMode,
                                 CardGroup.UploadTraffic,
                                 CardGroup.DownloadTraffic,
-                                CardGroup.Debug,
                                 CardGroup.Connections,
                                 CardGroup.Profiles,
                             )
