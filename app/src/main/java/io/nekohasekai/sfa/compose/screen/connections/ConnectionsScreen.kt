@@ -64,7 +64,6 @@ import io.nekohasekai.sfa.compat.rememberOverscrollEffectCompat
 import io.nekohasekai.sfa.compose.model.Connection
 import io.nekohasekai.sfa.compose.model.ConnectionSort
 import io.nekohasekai.sfa.compose.model.ConnectionStateFilter
-import io.nekohasekai.sfa.compose.shared.rememberAppIconCache
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.compose.util.rememberSheetDismissFromContentOnlyIfGestureStartedAtTopModifier
@@ -402,7 +401,6 @@ fun ConnectionsScreen(
         viewModel.updateServiceStatus(serviceStatus)
     }
 
-    val iconCache = rememberAppIconCache()
     val lazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
     val emptyMessage =
         when {
@@ -505,7 +503,6 @@ fun ConnectionsScreen(
                     ) { connection ->
                         ConnectionItem(
                             connection = connection,
-                            iconCache = iconCache,
                             onClick = { onConnectionClick(connection) },
                             onClose = { viewModel.closeConnection(connection.id) },
                         )
@@ -589,7 +586,6 @@ fun ConnectionsScreen(
                         ) { connection ->
                             ConnectionItem(
                                 connection = connection,
-                                iconCache = iconCache,
                                 onClick = { onConnectionClick(connection) },
                                 onClose = { viewModel.closeConnection(connection.id) },
                             )
