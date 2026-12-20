@@ -1,6 +1,5 @@
 package io.nekohasekai.sfa.compose.screen.tools
 
-import android.content.Context
 import android.os.Build
 import android.util.Base64
 import io.nekohasekai.libbox.checkConfig
@@ -13,7 +12,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.security.KeyPairGenerator
 import java.time.Instant
-import java.util.Locale
+import org.conscrypt.Conscrypt
 
 internal object WarpRegistration {
     private const val REGISTRATION_URL = "https://api.cloudflareclient.com/v0a5641/reg"
@@ -23,7 +22,6 @@ internal object WarpRegistration {
     private const val READ_TIMEOUT_MS = 15_000
 
     suspend fun createAccount(
-        context: Context,
         endpointInput: String,
         portInput: String,
     ): Long {
@@ -35,7 +33,7 @@ internal object WarpRegistration {
         require(port != null && port in 1..65535) { "invalid port" }
 
         if (!WarpAccountStore.hasAccount()) {
-            val keyPair = KeyPairGenerator.getInstance("X25519").generateKeyPair()
+            val keyPair = KeyPairGenerator.getInstance("X25519", Conscrypt.newProvider()).generateKeyPair()
             val privateKeyBytes = keyPair.private.encoded.takeLast(32).toByteArray()
             val publicKeyBytes = keyPair.public.encoded.takeLast(32).toByteArray()
             require(privateKeyBytes.size == 32 && publicKeyBytes.size == 32) { "key generation failed" }
@@ -59,7 +57,6 @@ internal object WarpRegistration {
 
         val profileConfig = WarpAccountStore.loadProfileConfig()
         checkConfig(profileConfig)
-        val profileId = ProfileManager.nextFileID()
         val typed = TypedProfile().apply {
             type = TypedProfile.Type.Local
             path = WarpAccountStore.PROFILE_PATH
@@ -70,7 +67,7 @@ internal object WarpRegistration {
             userOrder = ProfileManager.nextOrder(),
         )
         ProfileManager.create(profile, andSelect = true)
-        return profile.id.takeIf { it > 0L } ?: profileId
+        return profile.id
     }
 
     private fun register(publicKey: String): JSONObject {
