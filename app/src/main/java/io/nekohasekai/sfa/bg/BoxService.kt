@@ -95,6 +95,9 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     private var idleModeJob: Job? = null
     private var warpEndpointScanJob: Job? = null
 
+    @Volatile
+    private var warpEndpointScanRequested = false
+
     private var receiverRegistered = false
     private val receiver =
         object : BroadcastReceiver() {
@@ -189,9 +192,13 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                 }
             }
 
-            status.postValue(Status.Started)
             withContext(Dispatchers.Main) {
+                status.value = Status.Started
                 notification.show(lastProfileName, R.string.status_started)
+                if (warpEndpointScanRequested) {
+                    warpEndpointScanRequested = false
+                    startWarpEndpointScan()
+                }
             }
             notification.start()
         } catch (e: Exception) {
@@ -261,7 +268,22 @@ class BoxService(private val service: Service, private val platformInterface: Pl
 
     fun startWarpEndpointScan(): Boolean {
         if (status.value != Status.Started) {
-            WarpEndpointScanner.fail("برای اسکن، ابتدا پروفایل WARP را انتخاب و اتصال VPN را فعال کن.")
+            if (status.value == Status.Stopped || status.value == Status.Starting) {
+                if (warpEndpointScanJob?.isActive == true) return true
+                warpEndpointScanJob = idleModeScope.launch {
+                    val profile = ProfileManager.get(Settings.selectedProfile)
+                    if (profile?.typed?.path != WarpAccountStore.PROFILE_PATH) {
+                        WarpEndpointScanner.fail("پروفایل WARP انتخاب نشده است؛ اسکن بدون تغییر پروفایل متوقف شد.")
+                        return@launch
+                    }
+                    warpEndpointScanRequested = true
+                    if (status.value == Status.Stopped) {
+                        onStartCommand()
+                    }
+                }
+                return true
+            }
+            WarpEndpointScanner.fail("سرویس VPN در حال توقف است؛ پس از توقف کامل دوباره اسکن کن.")
             return false
         }
         val server = commandServer
@@ -449,6 +471,10 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     }
 
     private suspend fun stopAndAlert(type: Alert, message: String? = null) {
+        if (warpEndpointScanRequested) {
+            warpEndpointScanRequested = false
+            WarpEndpointScanner.fail("راه‌اندازی موقت VPN برای اسکن ناموفق بود؛ endpoint ذخیره‌شده تغییر نکرد.")
+        }
         Settings.startedByUser = false
         Settings.dataStore.flush()
         val pfd = fileDescriptor
