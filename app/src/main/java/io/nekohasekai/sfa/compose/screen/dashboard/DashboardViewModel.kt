@@ -651,6 +651,9 @@ class DashboardViewModel :
             val newItems = allItems - savedItems
 
             order.addAll(newItems)
+            val normalizedOrder = order.map(::cardGroupToString)
+            val savedNames = (0 until jsonArray.length()).map(jsonArray::getString)
+            if (normalizedOrder != savedNames) saveItemOrder(order)
             order
         } catch (e: JSONException) {
             getDefaultItemOrder()
@@ -668,9 +671,12 @@ class DashboardViewModel :
     private fun loadDisabledItems(): Set<CardGroup> {
         val savedDisabled = Settings.dashboardDisabledItems
         // Filter out Profiles from disabled items (it cannot be disabled)
-        return savedDisabled.mapNotNull { stringToCardGroup(it) }
+        val disabledItems = savedDisabled.mapNotNull { stringToCardGroup(it) }
             .filter { it != CardGroup.Profiles }
             .toSet()
+        val normalizedItems = disabledItems.map(::cardGroupToString).toSet()
+        if (normalizedItems != savedDisabled) Settings.dashboardDisabledItems = normalizedItems
+        return disabledItems
     }
 
     private fun saveDisabledItems(visibleCards: Set<CardGroup>) {
