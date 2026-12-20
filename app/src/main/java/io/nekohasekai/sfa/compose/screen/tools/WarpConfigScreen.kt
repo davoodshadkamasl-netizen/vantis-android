@@ -234,21 +234,22 @@ private fun wireGuardConfToSingBox(source: String): String {
 
     val endpointPeers = JSONArray()
     peers.forEachIndexed { index, peer ->
-        val publicKey = peer["publickey"] ?: error("Peer ${index + 1}: PublicKey is required")
-        val allowedIps = splitValues(peer["allowedips"] ?: error("Peer ${index + 1}: AllowedIPs is required"))
-        val endpoint = peer["endpoint"] ?: error("Peer ${index + 1}: Endpoint is required")
+        val peerValues = peer.values
+        val publicKey = peerValues["publickey"] ?: error("Peer ${index + 1}: PublicKey is required")
+        val allowedIps = splitValues(peerValues["allowedips"] ?: error("Peer ${index + 1}: AllowedIPs is required"))
+        val endpoint = peerValues["endpoint"] ?: error("Peer ${index + 1}: Endpoint is required")
         val (host, port) = parseEndpoint(endpoint)
         val jsonPeer = JSONObject()
             .put("address", host)
             .put("port", port)
             .put("public_key", publicKey)
             .put("allowed_ips", JSONArray(allowedIps))
-        peer["presharedkey"]?.let { jsonPeer.put("pre_shared_key", it) }
-        peer["persistentkeepalive"]?.let {
+        peerValues["presharedkey"]?.let { jsonPeer.put("pre_shared_key", it) }
+        peerValues["persistentkeepalive"]?.let {
             jsonPeer.put("persistent_keepalive_interval", it.toIntOrNull()
                 ?: error("Invalid PersistentKeepalive in peer ${index + 1}"))
         }
-        peer["reserved"]?.let { raw ->
+        peerValues["reserved"]?.let { raw ->
             val reserved = splitValues(raw).map { it.toIntOrNull() ?: error("Invalid Reserved byte") }
             require(reserved.size == 3 && reserved.all { it in 0..255 }) {
                 "Reserved must contain exactly three bytes (0-255)"
