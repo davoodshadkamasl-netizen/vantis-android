@@ -26,6 +26,7 @@ import io.nekohasekai.sfa.compose.screen.profile.EditProfileRoute
 import io.nekohasekai.sfa.compose.screen.settings.AppSettingsScreen
 import io.nekohasekai.sfa.compose.screen.settings.SettingsScreen
 import io.nekohasekai.sfa.compose.screen.tools.OutboundPickerScreen
+import io.nekohasekai.sfa.compose.screen.tools.WarpConfigScreen
 import io.nekohasekai.sfa.compose.screen.tools.VPNStatusViewModel
 import io.nekohasekai.sfa.constant.Status
 
@@ -222,6 +223,13 @@ fun NavHost(
         }
 
         // Settings subscreens with slide animations
+        composable("settings/warp") {
+            WarpConfigScreen(
+                onNavigateBack = { navController.navigateUp() },
+                onProfileCreated = { navController.navigateUp() },
+            )
+        }
+
         composable(
             route = "settings/app",
             enterTransition = slideInFromRight,
