@@ -69,7 +69,6 @@ import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.compose.util.rememberSheetDismissFromContentOnlyIfGestureStartedAtTopModifier
 import io.nekohasekai.sfa.constant.Status
-import io.nekohasekai.sfa.utils.RemoteControlManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -403,8 +402,7 @@ fun ConnectionsScreen(
         viewModel.updateServiceStatus(serviceStatus)
     }
 
-    val remoteServer by RemoteControlManager.remoteServer.collectAsState()
-    val iconCache = if (remoteServer == null) rememberAppIconCache() else null
+    val iconCache = rememberAppIconCache()
     val lazyListState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
     val emptyMessage =
         when {
