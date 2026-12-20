@@ -27,7 +27,13 @@ class VPNService :
 
     private val service = BoxService(this, this)
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int) = service.onStartCommand()
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == io.nekohasekai.sfa.constant.Action.WARP_ENDPOINT_SCAN) {
+            service.startWarpEndpointScan()
+            return START_NOT_STICKY
+        }
+        return service.onStartCommand()
+    }
 
     override fun onBind(intent: Intent): IBinder {
         val binder = super.onBind(intent)
