@@ -56,7 +56,6 @@
     <string name="title_edit_profile">சுயவிவரத்தைத் திருத்துதல்</string>
     <string name="title_edit_configuration">உள்ளமைவைத் திருத்துதல்</string>
     <string name="title_groups">குழுக்கள்</string>
-    <string name="title_debug">பிழைத்திருத்தம்</string>
     <string name="title_connections">இணைப்புகள்</string>
     <string name="title_others">மற்றவை</string>
     <string name="title_scan_result">ஸ்கேன் முடிவு</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">புதுப்பிப்பு அமைப்புகள்</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">ஆப்ஸ்வாரியான ப்ராக்ஸி</string>
-    <string name="per_app_proxy_mode">ப்ராக்ஸி பயன்முறை</string>
-    <string name="per_app_proxy_mode_include">சேர்</string>
-    <string name="per_app_proxy_mode_include_description">தேர்ந்தெடுத்த ஆப்ஸ் மட்டுமே VPN வழியாக அனுமதிக்கப்படும்</string>
-    <string name="per_app_proxy_mode_exclude">விலக்கு</string>
-    <string name="per_app_proxy_mode_exclude_description">தேர்ந்தெடுத்த ஆப்ஸ் VPN-இலிருந்து விலக்கப்படும்</string>
-    <string name="per_app_proxy_action_copy">நகலெடு</string>
-    <string name="per_app_proxy_action_copy_package_name">பேக்கேஜ் பெயர்</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">வரிசைப்படுத்து</string>
-    <string name="per_app_proxy_sort_mode_name">பெயரின்படி</string>
-    <string name="per_app_proxy_sort_mode_package_name">பேக்கேஜ் பெயரின்படி</string>
-    <string name="per_app_proxy_sort_mode_uid">UID-இன்படி</string>
-    <string name="per_app_proxy_sort_mode_install_time">நிறுவிய நேரத்தின்படி</string>
-    <string name="per_app_proxy_sort_mode_update_time">புதுப்பித்த நேரத்தின்படி</string>
-    <string name="per_app_proxy_sort_mode_reverse">தலைகீழ்</string>
-    <string name="per_app_proxy_filter">வடிகட்டு</string>
-    <string name="per_app_proxy_hide_system_apps">சிஸ்டம் ஆப்ஸை மறை</string>
-    <string name="per_app_proxy_hide_offline_apps">ஆஃப்லைன் ஆப்ஸை மறை</string>
-    <string name="per_app_proxy_hide_disabled_apps">முடக்கப்பட்ட ஆப்ஸை மறை</string>
-    <string name="per_app_proxy_select">தேர்ந்தெடு</string>
-    <string name="per_app_proxy_select_all">அனைத்தையும் தேர்ந்தெடு</string>
-    <string name="per_app_proxy_select_none">அனைத்தின் தேர்வையும் நீக்கு</string>
-    <string name="per_app_proxy_backup">காப்புப்பிரதி</string>
-    <string name="per_app_proxy_import">கிளிப்போர்டிலிருந்து இறக்குமதி செய்</string>
-    <string name="per_app_proxy_export">கிளிப்போர்டுக்கு ஏற்றுமதி செய்</string>
-    <string name="per_app_proxy_scan">ஸ்கேன் செய்</string>
-    <string name="per_app_proxy_scan_china_apps">சீன ஆப்ஸ்</string>
-    <string name="per_app_proxy_manage">நிர்வகி</string>
     <string name="content_description_app_icon">ஆப்ஸ் ஐகான்</string>
-    <string name="per_app_proxy_managed_mode">நிர்வகிக்கப்படும் பயன்முறை</string>
-    <string name="per_app_proxy_managed_mode_description">சீன ஆப்ஸைத் தானாக விலக்கும்</string>
-    <string name="per_app_proxy_package_query_mode">பயன்முறை</string>
-    <string name="per_app_proxy_shizuku_required">Play Store-இலிருந்து நிறுவியிருந்தால் ஆப்ஸ்வாரியான ப்ராக்ஸிக்கு Shizuku தேவை. ஆப்ஸைப் பட்டியலிட QUERY_ALL_PACKAGES அனுமதி தேவை. ஆனால் இதேபோன்ற பிற ஆப்ஸைத் தடுக்காமல் இருக்கும் Google Play இந்த அனுமதியைப் பயன்படுத்த எங்களை அனுமதிக்க மறுக்கிறது.</string>
-    <string name="per_app_proxy_root_required">Play Store-இலிருந்து நிறுவியிருந்தால் ஆப்ஸ்வாரியான ப்ராக்ஸிக்கு ROOT தேவை. ஆப்ஸைப் பட்டியலிட QUERY_ALL_PACKAGES அனுமதி தேவை. ஆனால் இதேபோன்ற பிற ஆப்ஸைத் தடுக்காமல் இருக்கும் Google Play இந்த அனுமதியைப் பயன்படுத்த எங்களை அனுமதிக்க மறுக்கிறது.</string>
     <string name="privileged_access_required">முழு ஆப்ஸ் பட்டியலைப் பெற Root அல்லது Shizuku அணுகல் தேவை</string>
 
     <!-- Permissions -->
