@@ -41,6 +41,8 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.net.URLDecoder
+import java.nio.charset.StandardCharsets
 import io.nekohasekai.libbox.checkConfig
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
@@ -195,6 +197,10 @@ fun WarpConfigScreen(
 }
 
 private fun wireGuardConfToSingBox(source: String): String {
+    require(!source.contains("@") || !source.substringBefore("@").contains("%")) {
+        "این ورودی لینک اشتراک WARP است، نه فایل WireGuard استاندارد. پارامترهای اختصاصی آن مانند noise و wpayloadsize در موتور فعلی قابل تبدیل تضمین‌شده نیستند؛ فایل کامل .conf را وارد کنید."
+    }
+
     data class Section(val name: String, val values: MutableMap<String, String> = linkedMapOf())
 
     val sections = mutableListOf<Section>()
@@ -281,12 +287,21 @@ private fun wireGuardConfToSingBox(source: String): String {
         require(dnsAddresses.isNotEmpty()) { "Interface DNS is empty" }
         val dnsServers = JSONArray()
         dnsAddresses.forEachIndexed { index, address ->
-            dnsServers.put(
-                JSONObject()
+            val parsedDns = when {
+                address.equals("local", ignoreCase = true) -> JSONObject()
                     .put("tag", "warp-dns-${index + 1}")
-                    .put("address", address)
-                    .put("detour", "warp-wg"),
-            )
+                    .put("type", "local")
+                address.contains(":") && !address.startsWith("[") -> JSONObject()
+                    .put("tag", "warp-dns-${index + 1}")
+                    .put("type", "udp")
+                    .put("server", address)
+                else -> JSONObject()
+                    .put("tag", "warp-dns-${index + 1}")
+                    .put("type", "udp")
+                    .put("server", address)
+            }
+            parsedDns.put("detour", "warp-wg")
+            dnsServers.put(parsedDns)
         }
         root.put(
             "dns",
