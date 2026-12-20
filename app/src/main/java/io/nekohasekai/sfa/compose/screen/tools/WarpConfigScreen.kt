@@ -58,9 +58,16 @@ fun WarpConfigScreen(
     }
 
     LaunchedEffect(scanState.selected) {
-        scanState.selected?.let {
-            endpoint = it.address
-            port = it.port.toString()
+        if (scanState.selected != null) {
+            // Reload the encrypted setting instead of trusting a stale in-memory scan result.
+            val saved = withContext(Dispatchers.IO) {
+                WarpAccountStore.loadEndpoint(
+                    WarpRegistration.defaultEndpoint(),
+                    WarpRegistration.defaultPort().toInt(),
+                )
+            }
+            endpoint = saved.first
+            port = saved.second.toString()
         }
     }
 
