@@ -40,6 +40,7 @@ import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -88,7 +89,14 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     private val notification = ServiceNotification(status, service)
     private val commandServerLock = Any()
     private var commandServer: CommandServer? = null
-    private val idleModeScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val idleModeScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO +
+            CoroutineExceptionHandler { _, error ->
+                warpEndpointScanRequested = false
+                Log.e(TAG, "Background operation failed: ${error.javaClass.simpleName}")
+                WarpEndpointScanner.fail("اسکن به‌دلیل خطای داخلی متوقف شد؛ وضعیت endpoint بررسی شود.")
+            },
+    )
 
     @Volatile
     private var idleModeUpdates: Channel<Boolean>? = null
