@@ -22,11 +22,6 @@ import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.Notification
 import io.nekohasekai.libbox.OverrideOptions
-import io.nekohasekai.libbox.NetworkQualityDefaultConfigURL
-import io.nekohasekai.libbox.NetworkQualityProgress
-import io.nekohasekai.libbox.NetworkQualityResult
-import io.nekohasekai.libbox.NetworkQualityTestHandler
-import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.SystemProxyStatus
 import io.nekohasekai.libbox.checkConfig
@@ -52,7 +47,6 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
@@ -62,7 +56,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
-import java.util.concurrent.atomic.AtomicReference
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
     companion object {
@@ -268,7 +261,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
 
     fun startWarpEndpointScan(): Boolean {
         if (status.value != Status.Started) {
-            WarpEndpointScanner.fail("برای اسکن، ابتدا سرویس WARP را متصل و فعال نگه دار.")
+            WarpEndpointScanner.fail("برای اسکن، ابتدا پروفایل WARP را انتخاب و اتصال VPN را فعال کن.")
             return false
         }
         val server = commandServer
@@ -281,7 +274,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
         warpEndpointScanJob = idleModeScope.launch {
             val profile = ProfileManager.get(Settings.selectedProfile)
             if (profile?.typed?.path != WarpAccountStore.PROFILE_PATH) {
-                WarpEndpointScanner.fail("پروفایل WARP انتخاب‌شده نیست.")
+                WarpEndpointScanner.fail("پروفایل WARP انتخاب‌شده نیست؛ ابتدا پروفایل WARP را فعال کن.")
                 return@launch
             }
 
@@ -308,50 +301,19 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                         checkConfig(candidateConfig)
                         server.startOrReloadService(candidateConfig, overrideOptions())
 
-                        // Reuse sing-box's own network-quality probe through the active default route.
-                        // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
-                        // inclusion rules. The handshake log event is the success signal.
-                        val probeOutcome = AtomicReference<String?>(null)
-                        val probe = async(Dispatchers.IO) {
-                            checkNotNull(newStandaloneCommandClient()).use { client ->
-                                client.startNetworkQualityTest(
-                                    NetworkQualityDefaultConfigURL,
-                                    "",
-                                    true,
-                                    30,
-                                    false,
-                                    object : NetworkQualityTestHandler {
-                                        override fun onProgress(progress: NetworkQualityProgress) = Unit
-                                        override fun onResult(result: NetworkQualityResult) = Unit
-                                        override fun onError(message: String) = Unit
-                                    },
-                                )
-                            }
-                        }
-                        val probeResult = runCatching { probe.await() }
-                        val handshakeReceived = withTimeoutOrNull(4_000) {
+                        // Observe the actual WireGuard handshake directly. Do not wait for
+                        // Network Quality: its HTTP probe can stall and is not a handshake test.
+                        val handshakeReceived = withTimeoutOrNull(7_000) {
                             handshakeSignal.await()
                             true
                         } ?: false
-                        probeResult.getOrNull()?.use { it.goClose() }
 
                         if (handshakeReceived) {
-                            WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
+                            WarpEndpointScanner.record(candidate, "پاسخ داد", "پاسخ Handshake دریافت شد")
                             found = candidate
                             break
                         }
-
-                        val probeError = probeResult.exceptionOrNull()
-                        when {
-                            probeError != null ->
-                                WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
-                            probeOutcome.get() == "error" ->
-                                WarpEndpointScanner.record(candidate, "خطا", "تست داخلی Network Quality خطا داد")
-                            probeOutcome.get() == "completed" ->
-                                WarpEndpointScanner.record(candidate, "خطا", "تست شبکه تمام شد اما handshake ثبت نشد")
-                            else ->
-                                WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
-                        }
+                        WarpEndpointScanner.record(candidate, "بدون پاسخ", "تا پایان مهلت، پاسخ Handshake دریافت نشد")
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -373,6 +335,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             }
 
             if (found != null) {
+                // The successful candidate is already persisted before its handshake test.
                 WarpEndpointScanner.finishSuccess(found!!)
             } else {
                 try {
