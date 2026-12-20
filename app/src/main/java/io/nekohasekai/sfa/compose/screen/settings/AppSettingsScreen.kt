@@ -287,7 +287,7 @@ fun AppSettingsScreen(
                             onDismissRequest = { showVersionMenu = false },
                         ) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.per_app_proxy_action_copy)) },
+                                text = { Text(stringResource(android.R.string.copy)) },
                                 leadingIcon = {
                                     Icon(
                                         imageVector = Icons.Filled.ContentCopy,
