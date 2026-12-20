@@ -14,16 +14,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import android.content.Intent
+import io.nekohasekai.sfa.bg.VPNService
+import io.nekohasekai.sfa.constant.Action
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -32,6 +37,8 @@ fun WarpConfigScreen(
     onProfileCreated: (Long) -> Unit,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val scanState by WarpEndpointScanner.state.collectAsState()
     var endpoint by remember { mutableStateOf(WarpRegistration.defaultEndpoint()) }
     var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
     var isSaving by remember { mutableStateOf(false) }
@@ -119,6 +126,45 @@ fun WarpConfigScreen(
                     )
                 } else {
                     Text(if (errorMessage == null) "ساخت حساب WARP" else "تلاش دوباره")
+                }
+            }
+
+            if (WarpAccountStore.hasAccount()) {
+                Button(
+                    onClick = {
+                        WarpEndpointScanner.requestStart()
+                        runCatching {
+                            context.startService(
+                                Intent(context, VPNService::class.java)
+                                    .setAction(Action.WARP_ENDPOINT_SCAN),
+                            )
+                        }.onFailure {
+                            WarpEndpointScanner.fail("ارسال درخواست اسکن به سرویس VPN ناموفق بود.")
+                        }
+                    },
+                    enabled = !isSaving && !scanState.isScanning,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("یافتن endpoint سالم")
+                }
+                if (scanState.isScanning) {
+                    Text("در حال بررسی ${scanState.currentIndex} از ${scanState.total}")
+                    CircularProgressIndicator()
+                }
+                scanState.message?.let {
+                    Text(
+                        text = it,
+                        color = if (scanState.isScanning) MaterialTheme.colorScheme.onSurfaceVariant
+                        else MaterialTheme.colorScheme.primary,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                scanState.results.forEach { result ->
+                    Text(
+                        text = "${result.address}:${result.port} | ${result.status} | ${result.detail}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             Text(
