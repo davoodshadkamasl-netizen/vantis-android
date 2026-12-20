@@ -3,6 +3,7 @@ package io.nekohasekai.sfa.ktx
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.DialogInterface
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -14,13 +15,19 @@ fun Context.errorDialogBuilder(@StringRes messageId: Int): MaterialAlertDialogBu
 
 fun Context.errorDialogBuilder(message: String): MaterialAlertDialogBuilder {
     val contentView = buildSelectableMessageView(message)
-    return MaterialAlertDialogBuilder(this)
-        .setTitle(R.string.error_title)
-        .setView(contentView)
-        .setNeutralButton(R.string.per_app_proxy_action_copy) { _, _ ->
+    val builder = MaterialAlertDialogBuilder(this)
+
+    builder.setTitle(R.string.error_title)
+    builder.setView(contentView)
+    builder.setNeutralButton(
+        android.R.string.copy,
+        DialogInterface.OnClickListener { _, _ ->
             copyToClipboard(message)
-        }
-        .setPositiveButton(android.R.string.ok, null)
+        },
+    )
+    builder.setPositiveButton(android.R.string.ok, null)
+
+    return builder
 }
 
 fun Context.errorDialogBuilder(exception: Throwable): MaterialAlertDialogBuilder = errorDialogBuilder(exception.localizedMessage ?: exception.toString())
