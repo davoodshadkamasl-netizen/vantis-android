@@ -56,7 +56,6 @@
     <string name="title_edit_profile">Modifica profilo</string>
     <string name="title_edit_configuration">Modifica configurazione</string>
     <string name="title_groups">Gruppi</string>
-    <string name="title_debug">Debug</string>
     <string name="title_connections">Connessioni</string>
     <string name="title_others">Altro</string>
     <string name="title_scan_result">Risultato della scansione</string>
@@ -220,41 +219,7 @@
     <string name="update_settings">Impostazioni di aggiornamento</string>
 
     <!-- Per-App Proxy -->
-    <string name="per_app_proxy">Proxy per app</string>
-    <string name="per_app_proxy_mode">Modalità proxy</string>
-    <string name="per_app_proxy_mode_include">Includi</string>
-    <string name="per_app_proxy_mode_include_description">Solo le app selezionate passano attraverso la VPN</string>
-    <string name="per_app_proxy_mode_exclude">Escludi</string>
-    <string name="per_app_proxy_mode_exclude_description">Le app selezionate verranno escluse dalla VPN</string>
-    <string name="per_app_proxy_action_copy">Copia</string>
-    <string name="per_app_proxy_action_copy_package_name">Nome pacchetto</string>
-    <string name="per_app_proxy_action_copy_uid">UID</string>
-    <string name="per_app_proxy_sort_mode">Ordina per</string>
-    <string name="per_app_proxy_sort_mode_name">Per nome</string>
-    <string name="per_app_proxy_sort_mode_package_name">Per nome pacchetto</string>
-    <string name="per_app_proxy_sort_mode_uid">Per UID</string>
-    <string name="per_app_proxy_sort_mode_install_time">Per data di installazione</string>
-    <string name="per_app_proxy_sort_mode_update_time">Per data di aggiornamento</string>
-    <string name="per_app_proxy_sort_mode_reverse">Inverti</string>
-    <string name="per_app_proxy_filter">Filtra</string>
-    <string name="per_app_proxy_hide_system_apps">Nascondi app di sistema</string>
-    <string name="per_app_proxy_hide_offline_apps">Nascondi app offline</string>
-    <string name="per_app_proxy_hide_disabled_apps">Nascondi app disattivate</string>
-    <string name="per_app_proxy_select">Seleziona</string>
-    <string name="per_app_proxy_select_all">Seleziona tutto</string>
-    <string name="per_app_proxy_select_none">Deseleziona tutto</string>
-    <string name="per_app_proxy_backup">Backup</string>
-    <string name="per_app_proxy_import">Importa dagli appunti</string>
-    <string name="per_app_proxy_export">Esporta negli appunti</string>
-    <string name="per_app_proxy_scan">Scansiona</string>
-    <string name="per_app_proxy_scan_china_apps">App cinesi</string>
-    <string name="per_app_proxy_manage">Gestisci</string>
     <string name="content_description_app_icon">Icona app</string>
-    <string name="per_app_proxy_managed_mode">Modalità gestita</string>
-    <string name="per_app_proxy_managed_mode_description">Escludi automaticamente le app cinesi</string>
-    <string name="per_app_proxy_package_query_mode">Modalità</string>
-    <string name="per_app_proxy_shizuku_required">Se l’app è installata dal Play Store, il proxy per app richiede Shizuku. Google Play si rifiuta di consentirci l’uso dell’autorizzazione QUERY_ALL_PACKAGES, necessaria per elencare le app (pur non vietandola ad altre app simili).</string>
-    <string name="per_app_proxy_root_required">Se l’app è installata dal Play Store, il proxy per app richiede ROOT. Google Play si rifiuta di consentirci l’uso dell’autorizzazione QUERY_ALL_PACKAGES, necessaria per elencare le app (pur non vietandola ad altre app simili).</string>
     <string name="privileged_access_required">Accesso root o Shizuku necessario per ottenere l’elenco completo delle app</string>
 
     <!-- Permissions -->
