@@ -41,8 +41,6 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.net.URLDecoder
-import java.nio.charset.StandardCharsets
 import io.nekohasekai.libbox.checkConfig
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.database.ProfileManager
