@@ -9,6 +9,7 @@ import io.nekohasekai.sfa.database.TypedProfile
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 import java.security.KeyPairGenerator
 import java.time.Instant
@@ -16,7 +17,7 @@ import org.conscrypt.Conscrypt
 
 internal object WarpRegistration {
     private const val REGISTRATION_URL = "https://api.cloudflareclient.com/v0a5641/reg"
-    private const val DEFAULT_ENDPOINT = "engage.cloudflareclient.com"
+    private const val DEFAULT_ENDPOINT = "162.159.192.1"
     private const val DEFAULT_PORT = 2408
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 15_000
@@ -27,9 +28,7 @@ internal object WarpRegistration {
     ): Long {
         val endpoint = endpointInput.trim()
         val port = portInput.toIntOrNull()
-        require(endpoint.isNotEmpty() && endpoint.length <= 253 && endpoint.none { it.isWhitespace() }) {
-            "invalid endpoint"
-        }
+        require(isNumericIp(endpoint)) { "فقط IP" }
         require(port != null && port in 1..65535) { "invalid port" }
 
         if (!WarpAccountStore.hasAccount()) {
@@ -54,6 +53,10 @@ internal object WarpRegistration {
                     .put("public_key", publicKey)
                     .put("profile", profile),
             )
+        } else {
+            // Always apply the current UI endpoint to the encrypted profile, including profiles
+            // created by older builds that still contain a hostname.
+            WarpAccountStore.updateProfileEndpoint(endpoint, port)
         }
 
         val profileConfig = WarpAccountStore.loadProfileConfig()
@@ -69,6 +72,20 @@ internal object WarpRegistration {
         )
         ProfileManager.create(profile, andSelect = true)
         return profile.id
+    }
+
+    internal fun isNumericIp(value: String): Boolean {
+        if (value.isEmpty() || value.any { it.isWhitespace() }) return false
+        val ipv4 = value.split('.')
+        if (ipv4.size == 4 && ipv4.all { part ->
+                part.isNotEmpty() && part.length <= 3 && part.all(Char::isDigit) &&
+                    (part.length == 1 || part[0] != '0') && part.toIntOrNull() in 0..255
+            }
+        ) return true
+        if (':' !in value || value.any { !(it.isDigit() || it.lowercaseChar() in 'a'..'f' || it == ':' || it == '.') }) {
+            return false
+        }
+        return runCatching { InetAddress.getByName(value).address.size == 16 }.getOrDefault(false)
     }
 
     private fun register(publicKey: String): JSONObject {
@@ -173,7 +190,7 @@ internal object WarpRegistration {
             .put(JSONObject().put("tag", "warp-dns-v4-secondary").put("type", "udp").put("server", "1.0.0.1").put("detour", "warp-wg"))
 
         return JSONObject()
-            .put("log", JSONObject().put("level", "warn"))
+            .put("log", JSONObject().put("level", "debug"))
             .put("dns", JSONObject().put("servers", dnsServers).put("final", "warp-dns-v4"))
             .put("endpoints", JSONArray().put(wireGuardEndpoint))
             .put("route", JSONObject().put("final", "warp-wg"))
