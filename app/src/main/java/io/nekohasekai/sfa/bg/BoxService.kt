@@ -62,6 +62,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
     companion object {
@@ -310,6 +311,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                         // Reuse sing-box's own network-quality probe through the active default route.
                         // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
                         // inclusion rules. The handshake log event is the success signal.
+                        val probeOutcome = AtomicReference<String?>(null)
                         val probe = async(Dispatchers.IO) {
                             checkNotNull(newStandaloneCommandClient()).use { client ->
                                 client.startNetworkQualityTest(
@@ -340,10 +342,15 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                         }
 
                         val probeError = probeResult.exceptionOrNull()
-                        if (probeError != null) {
-                            WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
-                        } else {
-                            WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
+                        when {
+                            probeError != null ->
+                                WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
+                            probeOutcome.get() == "error" ->
+                                WarpEndpointScanner.record(candidate, "خطا", "تست داخلی Network Quality خطا داد")
+                            probeOutcome.get() == "completed" ->
+                                WarpEndpointScanner.record(candidate, "خطا", "تست شبکه تمام شد اما handshake ثبت نشد")
+                            else ->
+                                WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
                         }
                     } catch (e: CancellationException) {
                         throw e
