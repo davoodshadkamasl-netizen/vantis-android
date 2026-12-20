@@ -262,17 +262,17 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     }
 
 
-    fun startWarpEndpointScan() {
+    fun startWarpEndpointScan(): Boolean {
         if (status.value != Status.Started) {
             WarpEndpointScanner.fail("برای اسکن، ابتدا سرویس WARP را متصل و فعال نگه دار.")
-            return
+            return false
         }
         val server = commandServer
         if (server == null) {
             WarpEndpointScanner.fail("سرویس موتور آماده نیست؛ اتصال WARP را دوباره شروع کن.")
-            return
+            return false
         }
-        if (warpEndpointScanJob?.isActive == true) return
+        if (warpEndpointScanJob?.isActive == true) return true
 
         warpEndpointScanJob = idleModeScope.launch {
             val profile = ProfileManager.get(Settings.selectedProfile)
@@ -354,6 +354,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                 }
             }
         }
+        return true
     }
 
     private fun readProfileContent(profile: Profile): String =
