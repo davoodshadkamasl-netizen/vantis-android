@@ -25,6 +25,7 @@ import io.nekohasekai.libbox.OverrideOptions
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.SystemProxyStatus
 import io.nekohasekai.libbox.newCommandServer
+import io.nekohasekai.libbox.checkConfig
 import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.MainActivity
@@ -34,6 +35,7 @@ import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Profile
 import io.nekohasekai.sfa.compose.screen.tools.WarpAccountStore
+import io.nekohasekai.sfa.compose.screen.tools.WarpEndpointScanner
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
@@ -45,11 +47,18 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.SocketTimeoutException
+import org.json.JSONObject
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
     companion object {
@@ -87,6 +96,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     @Volatile
     private var idleModeUpdates: Channel<Boolean>? = null
     private var idleModeJob: Job? = null
+    private var warpEndpointScanJob: Job? = null
 
     private var receiverRegistered = false
     private val receiver =
@@ -247,6 +257,101 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             if (!service.hasPermission(wifiPermission)) {
                 stopAndAlert(Alert.RequestLocationPermission)
                 return
+            }
+        }
+    }
+
+
+    fun startWarpEndpointScan() {
+        if (status.value != Status.Started) {
+            WarpEndpointScanner.fail("برای اسکن، ابتدا سرویس WARP را متصل و فعال نگه دار.")
+            return
+        }
+        val server = commandServer
+        if (server == null) {
+            WarpEndpointScanner.fail("سرویس موتور آماده نیست؛ اتصال WARP را دوباره شروع کن.")
+            return
+        }
+        if (warpEndpointScanJob?.isActive == true) return
+
+        warpEndpointScanJob = idleModeScope.launch {
+            val profile = ProfileManager.get(Settings.selectedProfile)
+            if (profile?.typed?.path != WarpAccountStore.PROFILE_PATH) {
+                WarpEndpointScanner.fail("پروفایل WARP انتخاب‌شده نیست.")
+                return@launch
+            }
+
+            val originalPeer = runCatching {
+                JSONObject(WarpAccountStore.loadProfileConfig())
+                    .getJSONArray("endpoints")
+                    .getJSONObject(0)
+                    .getJSONArray("peers")
+                    .getJSONObject(0)
+            }.getOrElse {
+                WarpEndpointScanner.fail("پروفایل WARP قابل خواندن نیست.")
+                return@launch
+            }
+            val originalAddress = originalPeer.optString("address")
+            val originalPort = originalPeer.optInt("port", 2408)
+            var found: io.nekohasekai.sfa.compose.screen.tools.WarpEndpointCandidate? = null
+
+            for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
+                val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
+                try {
+                    WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
+                    val candidateConfig = WarpAccountStore.loadProfileConfig()
+                    checkConfig(candidateConfig)
+                    server.startOrReloadService(candidateConfig, overrideOptions())
+
+                    // A TCP connect to a fixed numeric Cloudflare resolver IP generates traffic
+                    // through the selected WARP endpoint. Success is counted only when sing-box
+                    // also reports an actual WireGuard handshake response.
+                    val probe = async(Dispatchers.IO) {
+                        Socket().use { socket ->
+                            socket.connect(
+                                InetSocketAddress(
+                                    InetAddress.getByAddress(byteArrayOf(1, 1, 1, 1)),
+                                    443,
+                                ),
+                                3_500,
+                            )
+                        }
+                    }
+                    val handshakeReceived = withTimeoutOrNull(4_000) {
+                        handshakeSignal.await()
+                        true
+                    } ?: false
+                    val probeResult = runCatching { probe.await() }
+
+                    if (handshakeReceived) {
+                        WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
+                        found = candidate
+                        break
+                    }
+
+                    val probeError = probeResult.exceptionOrNull()
+                    if (probeError is SocketTimeoutException) {
+                        WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
+                    } else if (probeError != null) {
+                        WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
+                    } else {
+                        WarpEndpointScanner.record(candidate, "خطا", "اتصال TCP برقرار شد، اما پاسخ handshake در لاگ دیده نشد")
+                    }
+                } catch (e: Exception) {
+                    WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
+                }
+            }
+
+            if (found != null) {
+                WarpEndpointScanner.finishSuccess(found!!)
+            } else {
+                try {
+                    WarpAccountStore.updateProfileEndpoint(originalAddress, originalPort)
+                    server.startOrReloadService(WarpAccountStore.loadProfileConfig(), overrideOptions())
+                    WarpEndpointScanner.finishNoEndpoint()
+                } catch (_: Exception) {
+                    WarpEndpointScanner.fail("هیچ endpoint پاسخ نداد؛ بازگردانی پروفایل قبلی با خطا مواجه شد.")
+                }
             }
         }
     }
@@ -459,6 +564,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     }
 
     override fun writeDebugMessage(message: String) {
+        WarpEndpointScanner.onDebugMessage(message)
         Log.d("sing-box", message)
     }
 
