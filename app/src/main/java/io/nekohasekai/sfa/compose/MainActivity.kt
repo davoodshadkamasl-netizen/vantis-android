@@ -745,8 +745,7 @@ class MainActivity :
                 Box(
                     modifier = Modifier.fillMaxSize().consumeWindowInsets(paddingValues),
                 ) {
-                    // Service Status Bar (shown when service is running or stopping);
-                    // remote control replaces it with the remote session bar.
+                    // Service Status Bar (shown when service is running or stopping).
                     val serviceRunning =
                         currentServiceStatus == Status.Started || currentServiceStatus == Status.Starting
                     val showStatusBar = serviceRunning || currentServiceStatus == Status.Stopping
