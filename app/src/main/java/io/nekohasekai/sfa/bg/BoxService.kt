@@ -300,56 +300,56 @@ class BoxService(private val service: Service, private val platformInterface: Pl
 
             try {
                 for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
-                val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
-                try {
-                    WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
-                    val candidateConfig = WarpAccountStore.loadProfileConfig()
-                    checkConfig(candidateConfig)
-                    server.startOrReloadService(candidateConfig, overrideOptions())
+                    val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
+                    try {
+                        WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
+                        val candidateConfig = WarpAccountStore.loadProfileConfig()
+                        checkConfig(candidateConfig)
+                        server.startOrReloadService(candidateConfig, overrideOptions())
 
-                    // Reuse sing-box's own network-quality probe through the active default route.
-                    // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
-                    // inclusion rules. The handshake log event is the success signal.
-                    val probe = async(Dispatchers.IO) {
-                        checkNotNull(newStandaloneCommandClient()).use { client ->
-                            client.startNetworkQualityTest(
-                                NetworkQualityDefaultConfigURL,
-                                "",
-                                true,
-                                30,
-                                false,
-                                object : NetworkQualityTestHandler {
-                                    override fun onProgress(progress: NetworkQualityProgress) = Unit
-                                    override fun onResult(result: NetworkQualityResult) = Unit
-                                    override fun onError(message: String) = Unit
-                                },
-                            )
+                        // Reuse sing-box's own network-quality probe through the active default route.
+                        // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
+                        // inclusion rules. The handshake log event is the success signal.
+                        val probe = async(Dispatchers.IO) {
+                            checkNotNull(newStandaloneCommandClient()).use { client ->
+                                client.startNetworkQualityTest(
+                                    NetworkQualityDefaultConfigURL,
+                                    "",
+                                    true,
+                                    30,
+                                    false,
+                                    object : NetworkQualityTestHandler {
+                                        override fun onProgress(progress: NetworkQualityProgress) = Unit
+                                        override fun onResult(result: NetworkQualityResult) = Unit
+                                        override fun onError(message: String) = Unit
+                                    },
+                                )
+                            }
                         }
-                    }
-                    val probeResult = runCatching { probe.await() }
-                    val handshakeReceived = withTimeoutOrNull(4_000) {
-                        handshakeSignal.await()
-                        true
-                    } ?: false
-                    probeResult.getOrNull()?.use { it.goClose() }
+                        val probeResult = runCatching { probe.await() }
+                        val handshakeReceived = withTimeoutOrNull(4_000) {
+                            handshakeSignal.await()
+                            true
+                        } ?: false
+                        probeResult.getOrNull()?.use { it.goClose() }
 
-                    if (handshakeReceived) {
-                        WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
-                        found = candidate
-                        break
-                    }
+                        if (handshakeReceived) {
+                            WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
+                            found = candidate
+                            break
+                        }
 
-                    val probeError = probeResult.exceptionOrNull()
-                    if (probeError != null) {
-                        WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
-                    } else {
-                        WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
+                        val probeError = probeResult.exceptionOrNull()
+                        if (probeError != null) {
+                            WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
+                        } else {
+                            WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
                     }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
-                }
                 }
             } catch (e: CancellationException) {
                 val restored = withContext(NonCancellable) {
