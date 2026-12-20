@@ -44,11 +44,30 @@ fun WarpConfigScreen(
     var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+    var endpointSavedMessage by remember { mutableStateOf<String?>(null) }
+
+    LaunchedEffect(Unit) {
+        val saved = withContext(Dispatchers.IO) {
+            WarpAccountStore.loadEndpoint(
+                WarpRegistration.defaultEndpoint(),
+                WarpRegistration.defaultPort().toInt(),
+            )
+        }
+        endpoint = saved.first
+        port = saved.second.toString()
+    }
 
     LaunchedEffect(scanState.selected) {
-        scanState.selected?.let {
-            endpoint = it.address
-            port = it.port.toString()
+        if (scanState.selected != null) {
+            // Reload the encrypted setting instead of trusting a stale in-memory scan result.
+            val saved = withContext(Dispatchers.IO) {
+                WarpAccountStore.loadEndpoint(
+                    WarpRegistration.defaultEndpoint(),
+                    WarpRegistration.defaultPort().toInt(),
+                )
+            }
+            endpoint = saved.first
+            port = saved.second.toString()
         }
     }
 
@@ -76,6 +95,7 @@ fun WarpConfigScreen(
                 onValueChange = {
                     endpoint = it
                     errorMessage = null
+                    endpointSavedMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("WARP endpoint (IP)") },
@@ -87,12 +107,20 @@ fun WarpConfigScreen(
                 onValueChange = {
                     port = it.filter(Char::isDigit).take(5)
                     errorMessage = null
+                    endpointSavedMessage = null
                 },
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("UDP port") },
                 singleLine = true,
                 enabled = !isSaving,
             )
+            endpointSavedMessage?.let {
+                Text(
+                    text = it,
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             errorMessage?.let {
                 Text(
                     text = it,
@@ -138,6 +166,35 @@ fun WarpConfigScreen(
             }
 
             if (WarpAccountStore.hasAccount()) {
+                Button(
+                    onClick = {
+                        val parsedPort = port.toIntOrNull()
+                        if (!WarpRegistration.isNumericIp(endpoint.trim()) || parsedPort == null || parsedPort !in 1..65535) {
+                            errorMessage = "IP عددی و پورت معتبر وارد کن."
+                            endpointSavedMessage = null
+                        } else {
+                            isSaving = true
+                            errorMessage = null
+                            endpointSavedMessage = null
+                            scope.launch {
+                                try {
+                                    withContext(Dispatchers.IO) {
+                                        WarpAccountStore.updateProfileEndpoint(endpoint.trim(), parsedPort)
+                                    }
+                                    endpointSavedMessage = "endpoint ذخیره شد: ${endpoint.trim()}:$parsedPort"
+                                } catch (_: Exception) {
+                                    errorMessage = "ذخیره endpoint در حافظه رمزنگاری‌شده ناموفق بود."
+                                } finally {
+                                    isSaving = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isSaving && !scanState.isScanning,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("ذخیره‌ی endpoint")
+                }
                 Button(
                     onClick = {
                         WarpEndpointScanner.requestStart()
