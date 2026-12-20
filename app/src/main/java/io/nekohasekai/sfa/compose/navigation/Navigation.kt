@@ -226,7 +226,12 @@ fun NavHost(
         composable("settings/warp") {
             WarpConfigScreen(
                 onNavigateBack = { navController.navigateUp() },
-                onProfileCreated = { navController.navigateUp() },
+                onProfileCreated = {
+                    navController.navigate(Screen.Dashboard.route) {
+                        popUpTo(Screen.Dashboard.route) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                },
             )
         }
 
