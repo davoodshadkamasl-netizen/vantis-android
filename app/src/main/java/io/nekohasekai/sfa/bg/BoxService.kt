@@ -389,10 +389,30 @@ class BoxService(private val service: Service, private val platformInterface: Pl
 
     private fun readProfileContent(profile: Profile): String =
         if (profile.typed.path == WarpAccountStore.PROFILE_PATH) {
-            WarpAccountStore.loadProfileConfig()
+            WarpAccountStore.loadProfileConfig().also(::logWarpProfile)
         } else {
             File(profile.typed.path).readText()
         }
+
+    /** Logs non-secret WARP fields; writeDebugMessage redacts IP literals by design. */
+    private fun logWarpProfile(content: String) {
+        runCatching {
+            val root = JSONObject(content)
+            val endpoint = root.getJSONArray("endpoints").getJSONObject(0)
+            val peer = endpoint.getJSONArray("peers").getJSONObject(0)
+            Log.d(
+                TAG,
+                "WARP effective profile: peer=${peer.optString("address")}:${peer.optInt("port")} " +
+                    "reserved=${peer.optJSONArray("reserved") ?: "missing"} " +
+                    "mtu=${endpoint.optInt("mtu")} " +
+                    "local_addresses=${endpoint.optJSONArray("address") ?: "missing"} " +
+                    "allowed_ips=${peer.optJSONArray("allowed_ips") ?: "missing"} " +
+                    "private_key=<masked> public_key=<masked>",
+            )
+        }.onFailure {
+            Log.w(TAG, "WARP effective profile diagnostics unavailable")
+        }
+    }
 
     private fun overrideOptions(): OverrideOptions =
         OverrideOptions(false, emptyList(), emptyList())
