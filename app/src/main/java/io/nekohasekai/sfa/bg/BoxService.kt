@@ -22,34 +22,47 @@ import io.nekohasekai.libbox.CommandServer
 import io.nekohasekai.libbox.CommandServerHandler
 import io.nekohasekai.libbox.Notification
 import io.nekohasekai.libbox.OverrideOptions
+import io.nekohasekai.libbox.NetworkQualityDefaultConfigURL
+import io.nekohasekai.libbox.NetworkQualityProgress
+import io.nekohasekai.libbox.NetworkQualityResult
+import io.nekohasekai.libbox.NetworkQualityTestHandler
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.SystemProxyStatus
+import io.nekohasekai.libbox.checkConfig
 import io.nekohasekai.libbox.newCommandServer
 import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.MainActivity
+import io.nekohasekai.sfa.compose.screen.tools.WarpAccountStore
+import io.nekohasekai.sfa.compose.screen.tools.WarpEndpointScanner
 import io.nekohasekai.sfa.constant.Action
 import io.nekohasekai.sfa.constant.Alert
 import io.nekohasekai.sfa.constant.Status
-import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Profile
-import io.nekohasekai.sfa.compose.screen.tools.WarpAccountStore
+import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import org.json.JSONObject
 import java.io.File
+import java.util.concurrent.atomic.AtomicReference
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
     companion object {
@@ -87,6 +100,7 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     @Volatile
     private var idleModeUpdates: Channel<Boolean>? = null
     private var idleModeJob: Job? = null
+    private var warpEndpointScanJob: Job? = null
 
     private var receiverRegistered = false
     private val receiver =
@@ -249,6 +263,128 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                 return
             }
         }
+    }
+
+
+    fun startWarpEndpointScan(): Boolean {
+        if (status.value != Status.Started) {
+            WarpEndpointScanner.fail("برای اسکن، ابتدا سرویس WARP را متصل و فعال نگه دار.")
+            return false
+        }
+        val server = commandServer
+        if (server == null) {
+            WarpEndpointScanner.fail("سرویس موتور آماده نیست؛ اتصال WARP را دوباره شروع کن.")
+            return false
+        }
+        if (warpEndpointScanJob?.isActive == true) return true
+
+        warpEndpointScanJob = idleModeScope.launch {
+            val profile = ProfileManager.get(Settings.selectedProfile)
+            if (profile?.typed?.path != WarpAccountStore.PROFILE_PATH) {
+                WarpEndpointScanner.fail("پروفایل WARP انتخاب‌شده نیست.")
+                return@launch
+            }
+
+            val originalPeer = runCatching {
+                JSONObject(WarpAccountStore.loadProfileConfig())
+                    .getJSONArray("endpoints")
+                    .getJSONObject(0)
+                    .getJSONArray("peers")
+                    .getJSONObject(0)
+            }.getOrElse {
+                WarpEndpointScanner.fail("پروفایل WARP قابل خواندن نیست.")
+                return@launch
+            }
+            val originalAddress = originalPeer.optString("address")
+            val originalPort = originalPeer.optInt("port", 2408)
+            var found: io.nekohasekai.sfa.compose.screen.tools.WarpEndpointCandidate? = null
+
+            try {
+                for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
+                    val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
+                    try {
+                        WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
+                        val candidateConfig = WarpAccountStore.loadProfileConfig()
+                        checkConfig(candidateConfig)
+                        server.startOrReloadService(candidateConfig, overrideOptions())
+
+                        // Reuse sing-box's own network-quality probe through the active default route.
+                        // The WARP profile routes that traffic to warp-wg; this avoids app-level VPN
+                        // inclusion rules. The handshake log event is the success signal.
+                        val probeOutcome = AtomicReference<String?>(null)
+                        val probe = async(Dispatchers.IO) {
+                            checkNotNull(newStandaloneCommandClient()).use { client ->
+                                client.startNetworkQualityTest(
+                                    NetworkQualityDefaultConfigURL,
+                                    "",
+                                    true,
+                                    30,
+                                    false,
+                                    object : NetworkQualityTestHandler {
+                                        override fun onProgress(progress: NetworkQualityProgress) = Unit
+                                        override fun onResult(result: NetworkQualityResult) = Unit
+                                        override fun onError(message: String) = Unit
+                                    },
+                                )
+                            }
+                        }
+                        val probeResult = runCatching { probe.await() }
+                        val handshakeReceived = withTimeoutOrNull(4_000) {
+                            handshakeSignal.await()
+                            true
+                        } ?: false
+                        probeResult.getOrNull()?.use { it.goClose() }
+
+                        if (handshakeReceived) {
+                            WarpEndpointScanner.record(candidate, "کار کرد", "پاسخ handshake دریافت شد")
+                            found = candidate
+                            break
+                        }
+
+                        val probeError = probeResult.exceptionOrNull()
+                        when {
+                            probeError != null ->
+                                WarpEndpointScanner.record(candidate, "خطا", probeError.javaClass.simpleName)
+                            probeOutcome.get() == "error" ->
+                                WarpEndpointScanner.record(candidate, "خطا", "تست داخلی Network Quality خطا داد")
+                            probeOutcome.get() == "completed" ->
+                                WarpEndpointScanner.record(candidate, "خطا", "تست شبکه تمام شد اما handshake ثبت نشد")
+                            else ->
+                                WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
+                        }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
+                    }
+                }
+            } catch (e: CancellationException) {
+                val restored = withContext(NonCancellable) {
+                    runCatching {
+                        WarpAccountStore.updateProfileEndpoint(originalAddress, originalPort)
+                        server.startOrReloadService(WarpAccountStore.loadProfileConfig(), overrideOptions())
+                    }.isSuccess
+                }
+                WarpEndpointScanner.fail(
+                    if (restored) "اسکن لغو شد؛ endpoint قبلی بازگردانده شد."
+                    else "اسکن لغو شد و بازگردانی endpoint قبلی ناموفق بود.",
+                )
+                throw e
+            }
+
+            if (found != null) {
+                WarpEndpointScanner.finishSuccess(found!!)
+            } else {
+                try {
+                    WarpAccountStore.updateProfileEndpoint(originalAddress, originalPort)
+                    server.startOrReloadService(WarpAccountStore.loadProfileConfig(), overrideOptions())
+                    WarpEndpointScanner.finishNoEndpoint()
+                } catch (_: Exception) {
+                    WarpEndpointScanner.fail("هیچ endpoint پاسخ نداد؛ بازگردانی پروفایل قبلی با خطا مواجه شد.")
+                }
+            }
+        }
+        return true
     }
 
     private fun readProfileContent(profile: Profile): String =
@@ -459,7 +595,12 @@ class BoxService(private val service: Service, private val platformInterface: Pl
     }
 
     override fun writeDebugMessage(message: String) {
-        Log.d("sing-box", message)
+        val safeMessage = message
+            .replace(Regex("peer\\([^)]*\\)"), "peer(<redacted>)")
+            .replace(Regex("(?<![A-Za-z0-9])(?:\\d{1,3}\\.){3}\\d{1,3}(?![A-Za-z0-9])"), "<ip-redacted>")
+            .replace(Regex("(?i)(?<![A-F0-9:])(?:[A-F0-9]{1,4}:){2,7}[A-F0-9]{0,4}(?![A-F0-9:])"), "<ip-redacted>")
+        WarpEndpointScanner.onDebugMessage(safeMessage)
+        Log.d("sing-box", safeMessage)
     }
 
     override fun connectSSHAgent(): Int = -1
