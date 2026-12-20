@@ -17,8 +17,8 @@ import org.conscrypt.Conscrypt
 
 internal object WarpRegistration {
     private const val REGISTRATION_URL = "https://api.cloudflareclient.com/v0a5641/reg"
-    private const val DEFAULT_ENDPOINT = "162.159.192.1"
-    private const val DEFAULT_PORT = 2408
+    private const val DEFAULT_ENDPOINT = WarpAccountStore.CANONICAL_ENDPOINT
+    private const val DEFAULT_PORT = WarpAccountStore.CANONICAL_PORT
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 15_000
 
