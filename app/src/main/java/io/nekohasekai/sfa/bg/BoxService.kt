@@ -44,11 +44,13 @@ import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
@@ -296,7 +298,8 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             val originalPort = originalPeer.optInt("port", 2408)
             var found: io.nekohasekai.sfa.compose.screen.tools.WarpEndpointCandidate? = null
 
-            for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
+            try {
+                for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
                 val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
                 try {
                     WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
@@ -342,9 +345,24 @@ class BoxService(private val service: Service, private val platformInterface: Pl
                     } else {
                         WarpEndpointScanner.record(candidate, "کار نکرد", "timeout؛ پاسخ handshake دریافت نشد")
                     }
+                } catch (e: CancellationException) {
+                    throw e
                 } catch (e: Exception) {
                     WarpEndpointScanner.record(candidate, "خطا", e.javaClass.simpleName)
                 }
+                }
+            } catch (e: CancellationException) {
+                val restored = withContext(NonCancellable) {
+                    runCatching {
+                        WarpAccountStore.updateProfileEndpoint(originalAddress, originalPort)
+                        server.startOrReloadService(WarpAccountStore.loadProfileConfig(), overrideOptions())
+                    }.isSuccess
+                }
+                WarpEndpointScanner.fail(
+                    if (restored) "اسکن لغو شد؛ endpoint قبلی بازگردانده شد."
+                    else "اسکن لغو شد و بازگردانی endpoint قبلی ناموفق بود.",
+                )
+                throw e
             }
 
             if (found != null) {
