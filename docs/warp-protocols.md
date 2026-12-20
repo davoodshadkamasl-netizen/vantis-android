@@ -109,7 +109,7 @@ There are three broad options:
 - Coordinate lifecycle, foreground-service state, routing, DNS, network changes, stop/restart and error reporting with the existing sing-box service.
 - Prevent two components from trying to own the same TUN interface.
 
-The published native TUN implementation is documented for Linux/Windows, not Android. A direct Android VpnService adapter would need development and testing. **Ready-to-use Android integration: تأیید نشد.**
+The published native TUN implementation is not documented as supported on Android. A direct Android VpnService adapter would need development and testing. **Ready-to-use Android integration: تأیید نشد.**
 
 **B. Run usque as a local SOCKS/HTTP proxy behind sing-box**
 
