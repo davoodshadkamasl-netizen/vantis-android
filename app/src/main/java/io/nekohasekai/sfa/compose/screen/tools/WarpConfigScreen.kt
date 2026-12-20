@@ -40,16 +40,17 @@ fun WarpConfigScreen(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
     val scanState by WarpEndpointScanner.state.collectAsState()
+    var endpoint by remember { mutableStateOf(WarpRegistration.defaultEndpoint()) }
+    var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
+    var isSaving by remember { mutableStateOf(false) }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
     LaunchedEffect(scanState.selected) {
         scanState.selected?.let {
             endpoint = it.address
             port = it.port.toString()
         }
     }
-    var endpoint by remember { mutableStateOf(WarpRegistration.defaultEndpoint()) }
-    var port by remember { mutableStateOf(WarpRegistration.defaultPort()) }
-    var isSaving by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
 
     Scaffold(
         topBar = {
