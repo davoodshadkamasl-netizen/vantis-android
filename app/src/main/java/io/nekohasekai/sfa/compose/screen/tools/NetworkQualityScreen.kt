@@ -61,7 +61,6 @@ import io.nekohasekai.sfa.compose.theme.LocalStatusColors
 import io.nekohasekai.sfa.compose.topbar.LocalScaffoldPadding
 import io.nekohasekai.sfa.compose.topbar.OverrideTopBar
 import io.nekohasekai.sfa.constant.Status
-import io.nekohasekai.sfa.utils.RemoteControlManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +70,8 @@ fun NetworkQualityScreen(
     viewModel: NetworkQualityViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
-    val remoteServer by RemoteControlManager.remoteServer.collectAsState()
-    val remoteConnected by RemoteControlManager.isConnected.collectAsState()
-    val serviceAvailable = remoteServer != null || serviceStatus == Status.Started
-    val vpnRunning =
-        if (remoteServer != null) remoteConnected else serviceStatus == Status.Started
+    val serviceAvailable = serviceStatus == Status.Started
+    val vpnRunning = serviceStatus == Status.Started
     val context = LocalContext.current
 
     var showConfigURLDialog by remember { mutableStateOf(false) }

@@ -10,7 +10,7 @@ import io.nekohasekai.libbox.VPNStatusHandler
 import io.nekohasekai.libbox.VPNStatusSubscription
 import io.nekohasekai.libbox.VPNStatusUpdate
 import io.nekohasekai.sfa.compose.base.BaseViewModel
-import io.nekohasekai.sfa.utils.CommandTarget
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.sfa.utils.StreamSubscription
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -51,7 +51,7 @@ class VPNStatusViewModel : BaseViewModel<VPNStatusState, Nothing>() {
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val session = CommandTarget.useStandaloneClient { checkNotNull(it.subscribeVPNStatus(handler)) }
+                val session = checkNotNull(newStandaloneCommandClient()).use { checkNotNull(it.subscribeVPNStatus(handler)) }
                 subscription.store(token, session)
             } catch (e: Exception) {
                 handler.onError(e.message ?: e.toString())
@@ -83,7 +83,7 @@ class VPNStatusViewModel : BaseViewModel<VPNStatusState, Nothing>() {
 
     private suspend fun respond(action: (CommandClient) -> Unit): Boolean = withContext(Dispatchers.IO) {
         try {
-            CommandTarget.useStandaloneClient(action)
+            checkNotNull(newStandaloneCommandClient()).use(action)
             true
         } catch (e: Exception) {
             sendError(e)

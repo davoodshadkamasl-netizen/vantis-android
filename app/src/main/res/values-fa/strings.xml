@@ -199,6 +199,7 @@
     <string name="core_version_title">نسخه هسته</string>
     <string name="core_data_size">اندازه داده</string>
     <string name="about">درباره</string>
+    <string name="about_open_source_notice">VANTIS شامل کدهایی از SFA (نسخه اندرویدی sing-box) است و از موتور sing-box استفاده می‌کند. پروژه‌های اصلی SFA و sing-box تحت مجوز GNU GPL نسخه ۳ یا بالاتر منتشر شده‌اند. حق نشر: © ۲۰۲۲ nekohasekai. این نرم‌افزار بدون هیچ‌گونه ضمانتی ارائه می‌شود.</string>
     <string name="source_code">کد منبع</string>
     <string name="sponsor">حامی مالی</string>
     <string name="working_directory">پوشه کاری</string>

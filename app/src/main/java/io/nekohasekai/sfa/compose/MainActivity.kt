@@ -35,7 +35,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.UnfoldLess
@@ -102,7 +101,6 @@ import io.nekohasekai.sfa.compat.isWidthAtLeastBreakpointCompat
 import io.nekohasekai.sfa.compose.base.GlobalEventBus
 import io.nekohasekai.sfa.compose.base.SelectableMessageDialog
 import io.nekohasekai.sfa.compose.base.UiEvent
-import io.nekohasekai.sfa.compose.component.RemoteStatusBar
 import io.nekohasekai.sfa.compose.component.ServiceStatusBar
 import io.nekohasekai.sfa.compose.component.SnackbarHost
 import io.nekohasekai.sfa.compose.component.UptimeText
@@ -133,7 +131,6 @@ import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.ktx.launchCustomTab
 import io.nekohasekai.sfa.utils.AppLanguage
-import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -219,8 +216,6 @@ class MainActivity :
         lifecycleScope.launch {
             Settings.dataStore.initialize()
             connection.reconnect()
-            RemoteControlManager.restore()
-
 
             handleIntent(intent)
 
@@ -585,11 +580,6 @@ class MainActivity :
             )
         }
 
-        val remoteServer by RemoteControlManager.remoteServer.collectAsState()
-        val remoteConnected by RemoteControlManager.isConnected.collectAsState()
-        val remoteStartedAt by RemoteControlManager.startedAt.collectAsState()
-        val isRemote = remoteServer != null
-
         // Initialize the dashboard view model and store reference
         val dashboardViewModel: DashboardViewModel = viewModel()
         if (!::dashboardViewModel.isInitialized) {
@@ -612,19 +602,7 @@ class MainActivity :
                         Text(stringResource(R.string.ok))
                     }
                 },
-                dismissButton =
-                if (!note.migrationLink.isNullOrBlank()) {
-                    {
-                        TextButton(onClick = {
-                            dashboardViewModel.sendGlobalEvent(UiEvent.OpenUrl(note.migrationLink))
-                            dashboardViewModel.dismissDeprecatedNote()
-                        }) {
-                            Text(stringResource(R.string.error_deprecated_documentation))
-                        }
-                    }
-                } else {
-                    null
-                },
+
             )
         }
 
@@ -673,7 +651,7 @@ class MainActivity :
                 null
             }
 
-        val connectionsAvailable = if (isRemote) remoteConnected else currentServiceStatus == Status.Started
+        val connectionsAvailable = currentServiceStatus == Status.Started
         val showGroupsInNav = dashboardUiState.hasGroups
 
         val railScreens =
@@ -767,12 +745,11 @@ class MainActivity :
                 Box(
                     modifier = Modifier.fillMaxSize().consumeWindowInsets(paddingValues),
                 ) {
-                    // Service Status Bar (shown when service is running or stopping);
-                    // remote control replaces it with the remote session bar.
+                    // Service Status Bar (shown when service is running or stopping).
                     val serviceRunning =
                         currentServiceStatus == Status.Started || currentServiceStatus == Status.Starting
-                    val showStatusBar = isRemote || serviceRunning || currentServiceStatus == Status.Stopping
-                    val showStartFab = !isRemote && !serviceRunning && dashboardUiState.selectedProfileId != -1L
+                    val showStatusBar = serviceRunning || currentServiceStatus == Status.Stopping
+                    val showStartFab = !serviceRunning && dashboardUiState.selectedProfileId != -1L
                     val bottomOverlayPadding = paddingValues.calculateBottomPadding()
 
                     NavHost(
@@ -790,34 +767,18 @@ class MainActivity :
                         modifier = Modifier.fillMaxSize(),
                     )
                     if (!useNavigationRail) {
-                        if (isRemote) {
-                            RemoteStatusBar(
-                                visible = !isSubScreen,
-                                serverName = remoteServer?.displayName ?: "",
-                                isConnected = remoteConnected,
-                                startTime = remoteStartedAt,
-                                groupsCount = dashboardUiState.groupsCount,
-                                hasGroups = dashboardUiState.hasGroups,
-                                onGroupsClick = { showGroupsSheet = true },
-                                connectionsCount = dashboardUiState.connectionsCount,
-                                onConnectionsClick = { showConnectionsSheet = true },
-                                onDisconnectClick = { RemoteControlManager.exitRemoteControl() },
-                                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomOverlayPadding),
-                            )
-                        } else {
-                            ServiceStatusBar(
-                                visible = showStatusBar && !isSubScreen,
-                                serviceStatus = currentServiceStatus,
-                                startTime = dashboardUiState.serviceStartTime,
-                                groupsCount = dashboardUiState.groupsCount,
-                                hasGroups = dashboardUiState.hasGroups,
-                                onGroupsClick = { showGroupsSheet = true },
-                                connectionsCount = dashboardUiState.connectionsCount,
-                                onConnectionsClick = { showConnectionsSheet = true },
-                                onStopClick = { dashboardViewModel.toggleService() },
-                                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomOverlayPadding),
-                            )
-                        }
+                        ServiceStatusBar(
+                            visible = showStatusBar && !isSubScreen,
+                            serviceStatus = currentServiceStatus,
+                            startTime = dashboardUiState.serviceStartTime,
+                            groupsCount = dashboardUiState.groupsCount,
+                            hasGroups = dashboardUiState.hasGroups,
+                            onGroupsClick = { showGroupsSheet = true },
+                            connectionsCount = dashboardUiState.connectionsCount,
+                            onConnectionsClick = { showConnectionsSheet = true },
+                            onStopClick = { dashboardViewModel.toggleService() },
+                            modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = bottomOverlayPadding),
+                        )
                     }
 
                     val showPadFab = useNavigationRail && !isSubScreen && (showStartFab || showStatusBar)
@@ -834,35 +795,7 @@ class MainActivity :
                             val isRunning =
                                 currentServiceStatus == Status.Started || currentServiceStatus == Status.Starting
                             val isStopping = currentServiceStatus == Status.Stopping
-                            if (isRemote) {
-                                ExtendedFloatingActionButton(
-                                    onClick = { RemoteControlManager.exitRemoteControl() },
-                                    icon = {
-                                        Icon(
-                                            imageVector = Icons.Default.LinkOff,
-                                            contentDescription = stringResource(R.string.remote_disconnect),
-                                        )
-                                    },
-                                    text = {
-                                        if (remoteConnected && remoteStartedAt != null) {
-                                            UptimeText(startTime = remoteStartedAt!!)
-                                        } else {
-                                            Text(
-                                                text =
-                                                if (remoteConnected) {
-                                                    remoteServer?.displayName ?: ""
-                                                } else {
-                                                    stringResource(R.string.remote_connecting)
-                                                },
-                                                style = MaterialTheme.typography.labelLarge,
-                                            )
-                                        }
-                                    },
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.height(64.dp),
-                                )
-                            } else if (currentServiceStatus == Status.Stopped) {
+                            if (currentServiceStatus == Status.Stopped) {
                                 FloatingActionButton(
                                     onClick = { startService() },
                                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -938,8 +871,7 @@ class MainActivity :
                     } else {
                         // Start FAB (shown when service is stopped and a profile is selected)
                         androidx.compose.animation.AnimatedVisibility(
-                            visible = !isRemote &&
-                                currentServiceStatus == Status.Stopped &&
+                            visible = currentServiceStatus == Status.Stopped &&
                                 dashboardUiState.selectedProfileId != -1L &&
                                 !isSubScreen,
                             enter = scaleIn(),

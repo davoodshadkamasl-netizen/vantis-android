@@ -1,6 +1,7 @@
 package io.nekohasekai.sfa.compose.screen.dashboard.groups
 
 import androidx.lifecycle.viewModelScope
+import io.nekohasekai.libbox.newStandaloneCommandClient
 import io.nekohasekai.libbox.OutboundGroup
 import io.nekohasekai.sfa.compose.base.BaseViewModel
 import io.nekohasekai.sfa.compose.base.ScreenEvent
@@ -9,8 +10,6 @@ import io.nekohasekai.sfa.compose.model.mergeGroups
 import io.nekohasekai.sfa.constant.Status
 import io.nekohasekai.sfa.utils.AppLifecycleObserver
 import io.nekohasekai.sfa.utils.CommandClient
-import io.nekohasekai.sfa.utils.CommandTarget
-import io.nekohasekai.sfa.utils.RemoteControlManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,19 +56,10 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         }
 
         viewModelScope.launch {
-            combine(
-                AppLifecycleObserver.isForeground,
-                RemoteControlManager.remoteServer,
-                RemoteControlManager.isConnected,
-                _serviceStatus,
-            ) { foreground, remoteServer, remoteConnected, status ->
-                SessionTarget(
-                    connect = foreground &&
-                        if (remoteServer != null) remoteConnected else status == Status.Started,
-                    remoteServerId = remoteServer?.id,
-                )
-            }.distinctUntilChanged().collect { target ->
-                if (target.connect) {
+            combine(AppLifecycleObserver.isForeground, _serviceStatus) { foreground, status ->
+                foreground && status == Status.Started
+            }.distinctUntilChanged().collect { shouldConnect ->
+                if (shouldConnect) {
                     if (isUsingSharedClient) {
                         commandClient.addHandler(this@GroupsViewModel)
                     } else {
@@ -87,8 +77,6 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         }
     }
 
-    private data class SessionTarget(val connect: Boolean, val remoteServerId: Long?)
-
     override fun createInitialState() = GroupsUiState()
 
     override fun onCleared() {
@@ -101,9 +89,6 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
     }
 
     private fun handleServiceStatusChange(status: Status) {
-        if (RemoteControlManager.remoteServer.value != null) {
-            return
-        }
         if (status != Status.Started) {
             updateState {
                 copy(
@@ -137,7 +122,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         }
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
-                CommandTarget.useStandaloneClient { it.setGroupExpand(groupTag, newExpanded) }
+                checkNotNull(newStandaloneCommandClient()).use { it.setGroupExpand(groupTag, newExpanded) }
             }
         }
     }
@@ -158,7 +143,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         viewModelScope.launch(Dispatchers.IO) {
             groups.forEach { group ->
                 runCatching {
-                    CommandTarget.useStandaloneClient { it.setGroupExpand(group.tag, newExpanded) }
+                    checkNotNull(newStandaloneCommandClient()).use { it.setGroupExpand(group.tag, newExpanded) }
                 }
             }
         }
@@ -175,7 +160,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 // Select the new outbound immediately
-                CommandTarget.useStandaloneClient { it.selectOutbound(groupTag, itemTag) }
+                checkNotNull(newStandaloneCommandClient()).use { it.selectOutbound(groupTag, itemTag) }
 
                 // Update local state and show snackbar
                 withContext(Dispatchers.Main) {
@@ -203,7 +188,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
     fun closeConnections() {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.closeConnections() }
+                checkNotNull(newStandaloneCommandClient()).use { it.closeConnections() }
                 withContext(Dispatchers.Main) {
                     dismissCloseConnectionsSnackbar()
                 }
@@ -225,7 +210,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
     fun urlTest(outboundTag: String) {
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.urlTest(outboundTag) }
+                checkNotNull(newStandaloneCommandClient()).use { it.urlTest(outboundTag) }
             } catch (e: Exception) {
                 sendError(e)
             }
@@ -236,7 +221,7 @@ class GroupsViewModel(private val sharedCommandClient: CommandClient? = null) :
         updateState { copy(testingGroups = testingGroups + groupTag) }
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                CommandTarget.useStandaloneClient { it.urlTest(groupTag) }
+                checkNotNull(newStandaloneCommandClient()).use { it.urlTest(groupTag) }
             } catch (e: Exception) {
                 sendError(e)
             } finally {
