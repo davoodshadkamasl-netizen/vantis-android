@@ -24,9 +24,7 @@ import io.nekohasekai.libbox.Notification
 import io.nekohasekai.libbox.OverrideOptions
 import io.nekohasekai.libbox.PlatformInterface
 import io.nekohasekai.libbox.SystemProxyStatus
-import io.nekohasekai.libbox.discardPowerReportDraft
 import io.nekohasekai.libbox.newCommandServer
-import io.nekohasekai.libbox.promoteOOMDraft
 import io.nekohasekai.sfa.Application
 import io.nekohasekai.sfa.R
 import io.nekohasekai.sfa.compose.MainActivity
@@ -37,7 +35,6 @@ import io.nekohasekai.sfa.database.ProfileManager
 import io.nekohasekai.sfa.database.Settings
 import io.nekohasekai.sfa.ktx.hasPermission
 import io.nekohasekai.sfa.utils.AppLanguage
-import io.nekohasekai.sfa.vendor.Vendor
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -109,8 +106,6 @@ class BoxService(private val service: Service, private val platformInterface: Pl
 
     private fun startCommandServer() {
         AppLanguage.applyCoreLocale(service)
-        promoteOOMDraft()
-        discardPowerReportDraft()
         val commandServer = checkNotNull(newCommandServer(this, platformInterface))
         try {
             commandServer.start()
@@ -254,19 +249,8 @@ class BoxService(private val service: Service, private val platformInterface: Pl
         }
     }
 
-    private fun overrideOptions(): OverrideOptions {
-        var includePackage = emptyList<String>()
-        var excludePackage = emptyList<String>()
-        if (Vendor.isPerAppProxyAvailable() && Settings.perAppProxyEnabled) {
-            val appList = Settings.getEffectivePerAppProxyList()
-            if (Settings.getEffectivePerAppProxyMode() == Settings.PER_APP_PROXY_INCLUDE) {
-                includePackage = (appList + Application.application.packageName).toList()
-            } else {
-                excludePackage = (appList - Application.application.packageName).toList()
-            }
-        }
-        return OverrideOptions(false, includePackage, excludePackage)
-    }
+    private fun overrideOptions(): OverrideOptions =
+        OverrideOptions(false, emptyList(), emptyList())
 
     override fun getSystemProxyStatus(): SystemProxyStatus =
         SystemProxyStatus(available = false, enabled = false)
