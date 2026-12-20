@@ -409,12 +409,13 @@ class MainActivity :
             )
         }
 
-        val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true
+        val isSettingsSubScreen = currentRoute?.startsWith("settings/") == true && currentRoute != "settings/warp"
         val isConnectionsDetail = currentRoute?.startsWith("connections/detail") == true
         val isProfileRoute = currentRoute?.startsWith("profile/") == true
         val isSubScreen = isSettingsSubScreen || isConnectionsDetail || isProfileRoute
         val currentRootRoute =
             when {
+                currentRoute == "settings/warp" -> Screen.Settings.route
                 isSettingsSubScreen -> Screen.Settings.route
                 currentRoute?.startsWith(Screen.Connections.route) == true -> Screen.Connections.route
                 currentRoute?.startsWith(Screen.Log.route) == true -> Screen.Log.route

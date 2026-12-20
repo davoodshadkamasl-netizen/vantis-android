@@ -320,10 +320,14 @@ class BoxService(private val service: Service, private val platformInterface: Pl
             }
             val originalAddress = originalPeer.optString("address")
             val originalPort = originalPeer.optInt("port", 2408)
+            WarpEndpointScanner.prioritizeCandidate(
+                io.nekohasekai.sfa.compose.screen.tools.WarpEndpointCandidate(originalAddress, originalPort),
+            )
             var found: io.nekohasekai.sfa.compose.screen.tools.WarpEndpointCandidate? = null
+            val scanCandidates = WarpEndpointScanner.candidatesForScan()
 
             try {
-                for ((index, candidate) in WarpEndpointScanner.candidates.withIndex()) {
+                for ((index, candidate) in scanCandidates.withIndex()) {
                     val handshakeSignal = WarpEndpointScanner.beginAttempt(index, candidate)
                     try {
                         WarpAccountStore.updateProfileEndpoint(candidate.address, candidate.port)
