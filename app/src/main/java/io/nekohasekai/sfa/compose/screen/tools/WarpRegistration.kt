@@ -79,7 +79,7 @@ internal object WarpRegistration {
         val ipv4 = value.split('.')
         if (ipv4.size == 4 && ipv4.all { part ->
                 part.isNotEmpty() && part.length <= 3 && part.all(Char::isDigit) &&
-                    (part.length == 1 || part[0] != '0') && part.toIntOrNull() in 0..255
+                    (part.length == 1 || part[0] != '0') && part.toIntOrNull()?.let { it in 0..255 } == true
             }
         ) return true
         if (':' !in value || value.any { !(it.isDigit() || it.lowercaseChar() in 'a'..'f' || it == ':' || it == '.') }) {
