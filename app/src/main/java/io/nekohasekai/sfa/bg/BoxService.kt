@@ -49,6 +49,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 import java.io.File
 
 class BoxService(private val service: Service, private val platformInterface: PlatformInterface) : CommandServerHandler {
@@ -251,12 +252,38 @@ class BoxService(private val service: Service, private val platformInterface: Pl
         }
     }
 
-    private fun readProfileContent(profile: Profile): String =
+    private fun readProfileContent(profile: Profile): String {
+        val content =
+            if (profile.typed.path == WarpAccountStore.PROFILE_PATH) {
+                WarpAccountStore.loadProfileConfig()
+            } else {
+                File(profile.typed.path).readText()
+            }
         if (profile.typed.path == WarpAccountStore.PROFILE_PATH) {
-            WarpAccountStore.loadProfileConfig()
-        } else {
-            File(profile.typed.path).readText()
+            logWarpProfile(content)
         }
+        return content
+    }
+
+    private fun logWarpProfile(content: String) {
+        runCatching {
+            val root = JSONObject(content)
+            val endpoint = root.getJSONArray("endpoints").getJSONObject(0)
+            val peer = endpoint.getJSONArray("peers").getJSONObject(0)
+            val localAddresses = endpoint.optJSONArray("address") ?: JSONObject.NULL
+            val allowedIps = peer.optJSONArray("allowed_ips") ?: JSONArray()
+            val reserved = peer.optJSONArray("reserved") ?: JSONArray()
+            Log.d(
+                TAG,
+                "WARP profile: peer.address=${peer.optString("address")} " +
+                    "peer.port=${peer.optInt("port")} reserved=$reserved " +
+                    "mtu=${endpoint.optInt("mtu")} local_addresses=$localAddresses " +
+                    "allowed_ips=$allowedIps private_key=<masked> public_key=<masked>",
+            )
+        }.onFailure {
+            Log.w(TAG, "WARP profile diagnostic summary unavailable")
+        }
+    }
 
     private fun overrideOptions(): OverrideOptions =
         OverrideOptions(false, emptyList(), emptyList())
