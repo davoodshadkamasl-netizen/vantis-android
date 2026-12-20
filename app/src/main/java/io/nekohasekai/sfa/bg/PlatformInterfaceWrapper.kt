@@ -1,12 +1,8 @@
 package io.nekohasekai.sfa.bg
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.net.NetworkCapabilities
 import android.os.Build
-import android.os.DeadObjectException
-import android.os.IBinder
-import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.provider.Settings
 import android.system.OsConstants
@@ -32,10 +28,7 @@ import io.nekohasekai.libbox.WIFIState
 import io.nekohasekai.libbox.openNativePipeSession
 import io.nekohasekai.libbox.openNativeShellSession
 import io.nekohasekai.sfa.Application
-import io.nekohasekai.sfa.constant.Action
 import io.nekohasekai.sfa.vendor.PackageQueryManager
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.net.Inet6Address
 import java.net.InetSocketAddress
@@ -44,32 +37,8 @@ import java.net.NetworkInterface
 import java.security.KeyStore
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
-import io.nekohasekai.libbox.NeighborEntry as LibboxNeighborEntry
 import io.nekohasekai.libbox.NetworkInterface as LibboxNetworkInterface
 import io.nekohasekai.libbox.findConnectionOwner as libboxFindConnectionOwner
-
-private val neighborLock = Any()
-private var neighborCallback: NeighborTableCallback? = null
-
-private class NeighborTableCallback(
-    listener: NeighborUpdateListenerRef,
-) : INeighborTableCallback.Stub() {
-    val handle = CloseableLease(listener)
-
-    override fun onNeighborTableUpdated(entries: ParceledListSlice<*>?) {
-        if (entries == null) return
-        @Suppress("UNCHECKED_CAST")
-        val list = entries.list as List<NeighborEntry>
-        val mapped = list.map { entry ->
-            LibboxNeighborEntry(
-                address = entry.address,
-                macAddress = entry.macAddress,
-                hostname = entry.hostname,
-            )
-        }
-        handle.use { it.updateNeighborTable(mapped) }
-    }
-}
 
 interface PlatformInterfaceWrapper : PlatformInterface {
     override fun usePlatformAutoDetectInterfaceControl(): Boolean = true
@@ -232,41 +201,13 @@ interface PlatformInterfaceWrapper : PlatformInterface {
     override fun localDNSTransport(): LocalDNSTransport? = LocalResolver
 
     override fun startNeighborMonitor(listener: NeighborUpdateListenerRef?) {
-        if (listener == null) return
-        val callback = NeighborTableCallback(listener)
-        val previous = synchronized(neighborLock) {
-            neighborCallback.also { neighborCallback = callback }
-        }
-        try {
-            if (previous != null) {
-                previous.handle.close()
-                runBlocking(Dispatchers.IO) {
-                    RootClient.unregisterNeighborTableCallback(previous)
-                }
-            }
-            runBlocking(Dispatchers.IO) {
-                RootClient.registerNeighborTableCallback(callback)
-            }
-        } catch (e: Throwable) {
-            synchronized(neighborLock) {
-                if (neighborCallback === callback) {
-                    neighborCallback = null
-                }
-            }
-            callback.handle.close()
-            throw e
-        }
+        listener?.close()
     }
 
-    override fun usePlatformShell(): Boolean = true
+    override fun usePlatformShell(): Boolean = false
 
     override fun checkPlatformShell() {
-        val available = RootClient.rootAvailable.value ?: runBlocking(Dispatchers.IO) {
-            RootClient.checkRootAvailable()
-        }
-        if (!available) {
-            error("missing root permission")
-        }
+        error("android: platform shell requires root access")
     }
 
     override fun openShellSession(
@@ -277,64 +218,28 @@ interface PlatformInterfaceWrapper : PlatformInterface {
         rows: Int,
         cols: Int,
     ): ShellSession {
-        if (user.uid == Process.myUid()) {
-            val resolved = ResolvedUser(user.username, user.uid, user.gid, user.homeDir)
-            val shell = UserResolver.findShell(resolved)
-            val shellEnv = buildBasicEnvironment(environ.toTypedArray(), shell, resolved.homeDir, term)
-            val args = if (command.isEmpty()) {
-                listOf("-" + File(shell).name)
+        if (user.uid != Process.myUid()) {
+            error("android: shell sessions for other users require root access")
+        }
+        val resolved = ResolvedUser(user.username, user.uid, user.gid, user.homeDir)
+        val shell = UserResolver.findShell(resolved)
+        val shellEnv = buildBasicEnvironment(environ.toTypedArray(), shell, resolved.homeDir, term)
+        val args = if (command.isEmpty()) listOf("-" + File(shell).name) else listOf(File(shell).name, "-c", command)
+        val nativeSession = checkNotNull(
+            if (term.isEmpty()) {
+                openNativePipeSession(shell, resolved.homeDir, args, shellEnv.toList(), -1, -1, emptyList())
             } else {
-                listOf(File(shell).name, "-c", command)
-            }
-            val envList = shellEnv.toList()
-            val nativeSession = checkNotNull(
-                if (term.isEmpty()) {
-                    openNativePipeSession(
-                        shell,
-                        resolved.homeDir,
-                        args,
-                        envList,
-                        -1,
-                        -1,
-                        emptyList(),
-                    )
-                } else {
-                    openNativeShellSession(
-                        shell,
-                        resolved.homeDir,
-                        args,
-                        envList,
-                        term,
-                        rows,
-                        cols,
-                        -1,
-                        -1,
-                        emptyList(),
-                    )
-                },
-            )
-            return NativeShellSessionWrapper(nativeSession)
-        }
-        val rootSession = runBlocking(Dispatchers.IO) {
-            RootClient.openShellSession(
-                user.username,
-                command,
-                environ.toTypedArray(),
-                term,
-                rows,
-                cols,
-            )
-        }
-        return RootShellSessionWrapper(rootSession)
+                openNativeShellSession(shell, resolved.homeDir, args, shellEnv.toList(), term, rows, cols, -1, -1, emptyList())
+            },
+        )
+        return NativeShellSessionWrapper(nativeSession)
     }
 
     override fun readSystemSSHHostKey(): String {
         error("not supported")
     }
 
-    override fun lookupSFTPServer(): String = runBlocking(Dispatchers.IO) {
-        RootClient.lookupSFTPServer()
-    }
+    override fun lookupSFTPServer(): String = error("android: SFTP lookup requires root access")
 
     override fun tailscaleHostname(): String = Settings.Global.getString(
         Application.application.contentResolver,
@@ -342,139 +247,15 @@ interface PlatformInterfaceWrapper : PlatformInterface {
     )?.takeIf { it.isNotBlank() }
         ?: "${Build.MANUFACTURER} ${Build.MODEL}"
 
-    override fun usePlatformBridge(): Boolean = RootClient.rootAvailable.value ?: runBlocking(Dispatchers.IO) {
-        RootClient.checkRootAvailable()
-    }
+    override fun usePlatformBridge(): Boolean = false
 
-    override fun createBridge(options: BridgeOptions): BridgeSession {
-        val session = runBlocking(Dispatchers.IO) {
-            RootClient.openBridge(
-                options.bridgeName,
-                options.mtu,
-                options.inet4Port,
-                options.inet6Port,
-                options.ruleIndex,
-                options.routeTable,
-            )
-        }
-        return try {
-            val fileDescriptor = requireNotNull(session.fileDescriptor) { "missing bridge file descriptor" }
-            val name: String
-            val inet6Active: Boolean
-            try {
-                name = session.name
-                inet6Active = session.isInet6Active
-            } catch (e: Throwable) {
-                fileDescriptor.close()
-                throw e
-            }
-            RootBridgeSessionWrapper(session, fileDescriptor, name, inet6Active)
-        } catch (e: Throwable) {
-            runCatching { session.close() }
-            throw e
-        }
-    }
+    override fun createBridge(options: BridgeOptions): BridgeSession =
+        error("android: platform bridge requires root access")
 
-    override fun usePlatformAutoRedirect(): Boolean = runBlocking(Dispatchers.IO) {
-        RootClient.checkRootAvailable()
-    }
+    override fun usePlatformAutoRedirect(): Boolean = false
 
-    override fun createAutoRedirect(options: ByteArray, handler: AutoRedirectHandlerRef?): AutoRedirectSession {
-        val binderHandler = AutoRedirectHandlerBinder(requireNotNull(handler))
-        val session = try {
-            runBlocking(Dispatchers.IO) {
-                RootClient.startAutoRedirect(options, binderHandler)
-            }
-        } catch (e: Throwable) {
-            binderHandler.handle.close()
-            throw e
-        }
-        return try {
-            RootAutoRedirectSessionWrapper(session, binderHandler)
-        } catch (e: Throwable) {
-            try {
-                session.close()
-            } catch (_: DeadObjectException) {
-            } finally {
-                binderHandler.handle.close()
-            }
-            throw e
-        }
-    }
-
-    private class AutoRedirectHandlerBinder(
-        handler: AutoRedirectHandlerRef,
-    ) : IAutoRedirectHandler.Stub() {
-        val handle = CloseableLease(handler)
-
-        override fun writeLog(level: Int, message: String?) {
-            handle.use { it.writeLog(level, message ?: "") }
-        }
-
-        // Binder only marshals a handful of exception types; a Go error escaping here
-        // reaches the root service as a bare failure without the message, so it is
-        // converted to IllegalStateException.
-        override fun getJudgeFlow(): ParcelFileDescriptor = handle.use {
-            try {
-                ParcelFileDescriptor.adoptFd(it.judgeFlowFileDescriptor())
-            } catch (e: Exception) {
-                throw IllegalStateException(e.message ?: e.toString())
-            }
-        } ?: throw IllegalStateException("auto-redirect handler closed")
-
-        override fun getRedirectListener(): ParcelFileDescriptor = handle.use {
-            try {
-                ParcelFileDescriptor.adoptFd(it.redirectListenerFileDescriptor())
-            } catch (e: Exception) {
-                throw IllegalStateException(e.message ?: e.toString())
-            }
-        } ?: throw IllegalStateException("auto-redirect handler closed")
-
-        override fun getRouteAddressSet(): ParcelFileDescriptor = handle.use {
-            try {
-                ParcelFileDescriptor.adoptFd(it.routeAddressSetFileDescriptor())
-            } catch (e: Exception) {
-                throw IllegalStateException(e.message ?: e.toString())
-            }
-        } ?: throw IllegalStateException("auto-redirect handler closed")
-    }
-
-    // Without a bypass flag on the queue rules, a root process dying while the
-    // VPN is up leaves every new flow of VPN apps dropped in the kernel, so the
-    // service is stopped instead of running with a dead network.
-    private class RootAutoRedirectSessionWrapper(
-        private val session: IAutoRedirectSession,
-        private val handler: AutoRedirectHandlerBinder,
-    ) : AutoRedirectSession,
-        IBinder.DeathRecipient {
-        init {
-            session.asBinder().linkToDeath(this, 0)
-        }
-
-        override fun binderDied() {
-            Log.e("PlatformInterface", "auto-redirect root service died, stopping service")
-            Application.application.sendBroadcast(
-                Intent(Action.SERVICE_CLOSE).setPackage(Application.application.packageName),
-            )
-        }
-
-        override fun close() {
-            try {
-                session.asBinder().unlinkToDeath(this, 0)
-            } catch (_: NoSuchElementException) {
-            }
-            try {
-                session.close()
-            } catch (_: DeadObjectException) {
-            } finally {
-                handler.handle.close()
-            }
-        }
-
-        override fun updateRouteAddressSet() {
-            session.updateRouteAddressSet()
-        }
-    }
+    override fun createAutoRedirect(options: ByteArray, handler: AutoRedirectHandlerRef?): AutoRedirectSession =
+        error("android: auto-redirect requires root access")
 
     override fun lookupUser(username: String): PlatformUser {
         val resolved = UserResolver.resolve(username, PackageQueryManager::getApplicationInfo)
@@ -492,50 +273,7 @@ interface PlatformInterfaceWrapper : PlatformInterface {
     }
 
     override fun closeNeighborMonitor(listener: NeighborUpdateListenerRef?) {
-        val callback = synchronized(neighborLock) {
-            neighborCallback.also { neighborCallback = null }
-        }
-        callback?.handle?.close()
-        if (listener != null && listener !== callback?.handle?.value) {
-            listener.close()
-        }
-        if (callback != null) {
-            runBlocking(Dispatchers.IO) {
-                RootClient.unregisterNeighborTableCallback(callback)
-            }
-        }
-    }
-
-    private class RootBridgeSessionWrapper(
-        private val session: IBridgeSession,
-        fileDescriptor: ParcelFileDescriptor,
-        private val bridgeName: String,
-        private val bridgeInet6Active: Boolean,
-    ) : BridgeSession {
-        private var fileDescriptor: ParcelFileDescriptor? = fileDescriptor
-
-        @Synchronized
-        override fun fileDescriptor(): Int {
-            val pfd = fileDescriptor ?: return -1
-            fileDescriptor = null
-            return pfd.detachFd()
-        }
-
-        override fun name(): String = bridgeName
-
-        override fun inet6Active(): Boolean = bridgeInet6Active
-
-        override fun setEgress(interfaceName: String) {
-            session.setEgress(interfaceName)
-        }
-
-        override fun close() {
-            val pfd = synchronized(this) {
-                fileDescriptor.also { fileDescriptor = null }
-            }
-            pfd?.close()
-            session.close()
-        }
+        listener?.close()
     }
 
     private class NativeShellSessionWrapper(
@@ -558,27 +296,31 @@ interface PlatformInterfaceWrapper : PlatformInterface {
         }
     }
 
-    private class RootShellSessionWrapper(
-        private val rootSession: IRootShellSession,
-    ) : ShellSession {
-        private val masterPfd: ParcelFileDescriptor = rootSession.masterFD
-
-        override fun masterFD(): Int = masterPfd.fd
-
-        override fun resize(rows: Int, cols: Int) {
-            rootSession.resize(rows, cols)
+    private fun buildBasicEnvironment(
+        sshEnv: Array<out String>?,
+        shell: String,
+        home: String,
+        term: String?,
+    ): Array<String> {
+        val env = mutableMapOf<String, String>()
+        sshEnv?.forEach { entry ->
+            val index = entry.indexOf('=')
+            if (index > 0) env[entry.substring(0, index)] = entry.substring(index + 1)
         }
-
-        override fun signal(signal: Int) {
-            rootSession.signal(signal)
-        }
-
-        override fun waitExit(): Int = rootSession.waitFor()
-
-        override fun close() {
-            masterPfd.close()
-            rootSession.close()
-        }
+        env["HOME"] = home
+        env["PATH"] = "/system/bin:/system/xbin:/vendor/bin"
+        env["SHELL"] = shell
+        env["TMPDIR"] = "/data/local/tmp"
+        if (!term.isNullOrEmpty()) env["TERM"] = term
+        val names = arrayOf(
+            "ANDROID_ASSETS", "ANDROID_DATA", "ANDROID_ROOT", "ANDROID_STORAGE",
+            "EXTERNAL_STORAGE", "ASEC_MOUNTPOINT", "LOOP_MOUNTPOINT",
+            "ANDROID_RUNTIME_ROOT", "ANDROID_ART_ROOT", "ANDROID_I18N_ROOT",
+            "ANDROID_TZDATA_ROOT", "BOOTCLASSPATH", "DEX2OATBOOTCLASSPATH",
+            "SYSTEMSERVERCLASSPATH",
+        )
+        names.forEach { name -> System.getenv(name)?.let { env[name] = it } }
+        return env.map { (key, value) -> "$key=$value" }.toTypedArray()
     }
 
     private fun InterfaceAddress.toPrefix(): String = if (address is Inet6Address) {

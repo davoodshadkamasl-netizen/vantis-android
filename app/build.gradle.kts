@@ -300,22 +300,6 @@ dependencies {
     // Play Store specific
     "playImplementation"("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 
-    // Shizuku (play and other flavors, API 24+ only)
-    val shizukuVersion = "13.1.5"
-    "playImplementation"("dev.rikka.shizuku:api:$shizukuVersion")
-    "playImplementation"("dev.rikka.shizuku:provider:$shizukuVersion")
-    "otherImplementation"("dev.rikka.shizuku:api:$shizukuVersion")
-    "otherImplementation"("dev.rikka.shizuku:provider:$shizukuVersion")
-
-    // libsu for ROOT package query (all flavors)
-    val libsuVersion = "6.0.0"
-    "playImplementation"("com.github.topjohnwu.libsu:core:$libsuVersion")
-    "playImplementation"("com.github.topjohnwu.libsu:service:$libsuVersion")
-    "otherImplementation"("com.github.topjohnwu.libsu:core:$libsuVersion")
-    "otherImplementation"("com.github.topjohnwu.libsu:service:$libsuVersion")
-    "otherLegacyImplementation"("com.github.topjohnwu.libsu:core:$libsuVersion")
-    "otherLegacyImplementation"("com.github.topjohnwu.libsu:service:$libsuVersion")
-
     // Compose dependencies - API 24+ (play/other)
     val composeBom24 = platform("androidx.compose:compose-bom:2026.12.00")
     val activityVersion24 = "1.13.0"
@@ -370,10 +354,6 @@ dependencies {
     implementation("com.github.jeziellago:compose-markdown:0.7.3")
     implementation("org.kodein.emoji:emoji-kt:2.5.0")
 
-
-    // Xposed API for self-hooking VPN hide module
-    compileOnly("de.robv.android.xposed:api:82")
-    compileOnly(project(":libxposed-api"))
 }
 
 val playCredentialsJSON = rootProject.file("service-account-credentials.json")
