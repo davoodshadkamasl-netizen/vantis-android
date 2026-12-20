@@ -23,6 +23,7 @@ data class WarpEndpointScanState(
     val total: Int = 28,
     val results: List<WarpEndpointScanResult> = emptyList(),
     val message: String? = null,
+    val selected: WarpEndpointCandidate? = null,
 )
 
 object WarpEndpointScanner {
@@ -91,6 +92,7 @@ object WarpEndpointScanner {
         _state.value = _state.value.copy(
             isScanning = false,
             message = "Endpoint سالم پیدا شد: ${candidate.address}:${candidate.port}",
+            selected = candidate,
         )
     }
 
