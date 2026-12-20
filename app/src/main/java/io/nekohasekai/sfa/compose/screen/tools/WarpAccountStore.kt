@@ -72,6 +72,9 @@ object WarpAccountStore {
     @Synchronized
     fun clear() {
         Application.application.getSharedPreferences(PREFS, 0).edit().remove(PAYLOAD).commit()
+        runCatching {
+            KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(KEY_ALIAS)
+        }
     }
 
     private fun encrypt(plain: ByteArray): ByteArray {
