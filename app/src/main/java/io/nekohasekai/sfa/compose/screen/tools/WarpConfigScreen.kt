@@ -1,5 +1,9 @@
 package io.nekohasekai.sfa.compose.screen.tools
 
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -47,6 +51,8 @@ fun WarpConfigScreen(
     var isSaving by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
     var endpointSavedMessage by remember { mutableStateOf<String?>(null) }
+    var isExporting by remember { mutableStateOf(false) }
+    var exportMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         val saved = withContext(Dispatchers.IO) {
@@ -173,6 +179,64 @@ fun WarpConfigScreen(
             }
 
             if (WarpAccountStore.hasAccount()) {
+                Text(
+                    text = "شامل کلید خصوصی است، پس از وارد کردن در WG Tunnel کلیپ‌بورد را پاک کن",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                Button(
+                    onClick = {
+                        if (!isExporting) {
+                            isExporting = true
+                            exportMessage = null
+                            scope.launch {
+                                try {
+                                    val config = withContext(Dispatchers.IO) {
+                                        WarpAccountStore.buildWireGuardExportConfig()
+                                    }
+                                    val clip = ClipData.newPlainText("VANTIS WARP WireGuard config", config)
+                                    clip.description.extras = PersistableBundle().apply {
+                                        putBoolean(
+                                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                                                ClipDescription.EXTRA_IS_SENSITIVE
+                                            } else {
+                                                "android.content.extra.IS_SENSITIVE"
+                                            },
+                                            true,
+                                        )
+                                    }
+                                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    clipboard.setPrimaryClip(clip)
+                                    exportMessage = "کانفیگ در کلیپ‌بورد قرار گرفت."
+                                } catch (_: Exception) {
+                                    exportMessage = "ساخت یا کپی خروجی WARP ناموفق بود؛ اطلاعات حساب قابل استفاده نیست."
+                                } finally {
+                                    isExporting = false
+                                }
+                            }
+                        }
+                    },
+                    enabled = !isSaving && !isExporting,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    if (isExporting) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.padding(vertical = 2.dp),
+                            strokeWidth = 2.dp,
+                            color = MaterialTheme.colorScheme.onPrimary,
+                        )
+                    } else {
+                        Text("خروجی برای WG Tunnel")
+                    }
+                }
+                exportMessage?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (it.startsWith("کانفیگ")) MaterialTheme.colorScheme.primary
+                        else MaterialTheme.colorScheme.error,
+                    )
+                }
                 Button(
                     onClick = {
                         val parsedPort = port.toIntOrNull()
