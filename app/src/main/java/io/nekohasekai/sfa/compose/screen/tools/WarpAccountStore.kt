@@ -42,6 +42,71 @@ object WarpAccountStore {
         )
     }
 
+    /**
+     * Builds a WG Tunnel-compatible text export from the existing encrypted WARP account.
+     * The private key is returned only to the caller and is never logged or persisted here.
+     */
+    @Synchronized
+    fun buildWireGuardExportConfig(): String {
+        val payload = loadPayload()
+        val privateKey = payload.getString("private_key")
+        val profile = JSONObject(payload.getString("profile"))
+        val wireGuard = profile.getJSONArray("endpoints").getJSONObject(0)
+
+        require(wireGuard.optString("type") == "wireguard") { "WARP WireGuard profile unavailable" }
+        require(wireGuard.getString("private_key") == privateKey) { "WARP key mismatch" }
+
+        val addressesJson = wireGuard.getJSONArray("address")
+        val addresses = (0 until addressesJson.length())
+            .map { addressesJson.getString(it).trim() }
+            .filter { it.isNotEmpty() }
+        require(addresses.isNotEmpty()) { "WARP addresses unavailable" }
+
+        val dnsJson = profile.getJSONObject("dns").getJSONArray("servers")
+        val dnsServers = (0 until dnsJson.length())
+            .mapNotNull { dnsJson.getJSONObject(it).optString("server").trim().takeIf { it.isNotEmpty() } }
+            .distinct()
+        require(dnsServers.isNotEmpty()) { "WARP DNS unavailable" }
+
+        val peer = wireGuard.getJSONArray("peers").getJSONObject(0)
+        val publicKey = peer.getString("public_key")
+        val endpointHost = peer.getString("address")
+        val endpointPort = peer.getInt("port")
+        require(publicKey.isNotBlank() && endpointHost.isNotBlank() && endpointPort in 1..65535) {
+            "WARP peer unavailable"
+        }
+        val formattedEndpoint = if (endpointHost.contains(':') && !endpointHost.startsWith("[")) {
+            "[$endpointHost]:$endpointPort"
+        } else {
+            "$endpointHost:$endpointPort"
+        }
+        val mtu = wireGuard.optInt("mtu", 1280)
+        require(mtu in 576..9000) { "WARP MTU invalid" }
+
+        // WG Tunnel's published config parser does not expose Cloudflare's reserved/client_id bytes.
+        return buildString {
+            appendLine("[Interface]")
+            appendLine("PrivateKey = $privateKey")
+            appendLine("Address = ${addresses.joinToString(", ")}")
+            appendLine("DNS = ${dnsServers.joinToString(", ")}")
+            appendLine("MTU = $mtu")
+            appendLine("Jc = 4")
+            appendLine("Jmin = 40")
+            appendLine("Jmax = 70")
+            appendLine("S1 = 0")
+            appendLine("S2 = 0")
+            appendLine("H1 = 1")
+            appendLine("H2 = 2")
+            appendLine("H3 = 3")
+            appendLine("H4 = 4")
+            appendLine()
+            appendLine("[Peer]")
+            appendLine("PublicKey = $publicKey")
+            appendLine("Endpoint = $formattedEndpoint")
+            appendLine("AllowedIPs = 0.0.0.0/0, ::/0")
+        }.trimEnd()
+    }
+
     @Synchronized
     fun loadProfileConfig(): String {
         ensureCanonicalEndpoint()
