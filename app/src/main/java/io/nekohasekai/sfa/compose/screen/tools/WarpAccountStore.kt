@@ -64,7 +64,7 @@ object WarpAccountStore {
 
         val dnsJson = profile.getJSONObject("dns").getJSONArray("servers")
         val dnsServers = (0 until dnsJson.length())
-            .mapNotNull { dnsJson.getJSONObject(it).optString("server").trim().takeIf(String::isNotEmpty) }
+            .mapNotNull { dnsJson.getJSONObject(it).optString("server").trim().takeIf { it.isNotEmpty() } }
             .distinct()
         require(dnsServers.isNotEmpty()) { "WARP DNS unavailable" }
 
