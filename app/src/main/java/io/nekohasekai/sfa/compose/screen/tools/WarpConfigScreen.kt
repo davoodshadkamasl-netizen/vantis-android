@@ -186,6 +186,11 @@ fun WarpConfigScreen(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.error,
                 )
+                Text(
+                    text = "محدودیت سازگاری: قالب فعلی WG Tunnel فیلد Cloudflare Reserved/client_id را نمی‌پذیرد؛ این سه بایت در خروجی منتقل نمی‌شوند و اتصال واقعی با این خروجی تأیید نشده است.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
                 Button(
                     onClick = {
                         if (!isExporting) {
